@@ -1,0 +1,1018 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<title>MLB Lockout Tracker</title>
+<meta name="claude:search" content="A live news tracker for the MLB lockout, updated through the day from credited sports outlets. It shows an auto-written daily headline, a deal outlook gauge, top stories with key points, a rotating feed of social posts and quotes with fan polling, and an industry impact panel. A light, newspaper-style briefing page.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Briefing layout: navy bar, then "Today's outlook" (an auto headline written each update, plus status and countdowns), then top stories up front, then earlier coverage folded by period. A sticky "How this affects" sidebar sits on the right. Light look only. */
+:root{
+  --navy:#041E42; --red:#BF0D3E;
+  --bg:#f5f6f8; --card:#fff; --tint:#f8f9fb; --line:#e4e8ee; --line-2:#d3d9e2;
+  --fg:#111a2c; --fg-2:#434e63; --muted:#717c90;
+  --up:#0f7a47; --up-bg:#d7efe2; --up-bd:#9fd4b8; --flat:#525d70; --flat-bg:#e4e8ee; --flat-bd:#c3cad5; --down:#b81f45; --down-bg:#f8dde5; --down-bd:#eaa9ba;
+  --serif:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --sans:"Inter","Segoe UI",Arial,sans-serif;
+  --shadow:0 1px 2px rgba(17,26,44,.04),0 2px 10px -4px rgba(17,26,44,.06);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--navy);outline-offset:2px;border-radius:4px}
+button{font:inherit;color:inherit;cursor:pointer}
+.pad{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.eyebrow{font-size:11.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+
+/* ---------- bar ---------- */
+.bar{background:var(--navy);color:#fff;padding-top:env(safe-area-inset-top,0px)}
+.bar-in{display:flex;align-items:center;justify-content:space-between;gap:10px 24px;flex-wrap:wrap;padding-block:14px}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.brand .gse{height:22px;width:auto}
+.brand .sep{width:1px;height:28px;background:rgba(255,255,255,.22)}
+.brand .mlb{height:30px;width:auto;background:#fff;border-radius:4px;padding:2px}
+.brand h1{margin:0;font-family:var(--sans);font-weight:700;font-size:18px;letter-spacing:-.01em;line-height:1.1}
+.brand h1 small{display:block;font-weight:400;font-size:12px;color:#a9b6cf;margin-top:2px;letter-spacing:0}
+.live{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;font-size:12.5px;color:#b9c4d8}
+.live b{color:#fff;font-weight:600}
+.dot{width:7px;height:7px;border-radius:50%;background:#3ccf86;display:inline-block;margin-right:6px;vertical-align:1px}
+.stale{font-size:12px;font-weight:600;color:#ffd166}
+.mock{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7a5a00;background:#fff3cc;border-radius:4px;padding:2px 7px}
+
+/* ---------- outlook ---------- */
+.outlook{margin-top:20px;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--red);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
+.ol-row{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center}
+@media (max-width:880px){.ol-row{grid-template-columns:minmax(0,1fr)}}
+.ol-main{padding:20px 26px;min-width:0}
+.ol-main h2{font-family:var(--serif);font-weight:700;font-size:clamp(24px,2.7vw,32px);line-height:1.16;letter-spacing:-.015em;margin:8px 0 8px}
+.ol-main .dek{margin:0;color:var(--fg-2);font-size:15.5px}
+
+/* deal outlook meter */
+.meter{padding:16px 24px 14px;border-left:1px solid var(--line);display:grid;grid-template-columns:200px 180px;justify-content:center;gap:4px 22px;align-items:center;min-width:0}
+.grid.wide{grid-template-columns:minmax(0,1fr)}
+.grid.wide aside{display:none}
+.grid:not(.wide) aside{animation:popin .25s ease-out}
+@keyframes popin{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.grid:not(.wide) aside{animation:none}}
+.panel-btn{border:1px solid #9aa6ba;background:#fff;border-radius:8px;padding:4px 11px;font-size:12.5px;font-weight:600;color:var(--navy)}
+.panel-btn:hover{border-color:var(--navy);background:#eef2f9}
+@media (max-width:880px){.meter{border-left:0;border-top:1px solid var(--line)}}
+@media (max-width:440px){.meter{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}}
+.gauge{width:200px;height:auto;display:block;overflow:visible}
+.gauge .seg{cursor:pointer;transition:opacity .15s,stroke-width .15s,filter .15s}
+.gauge:hover .seg{opacity:.2}
+.gauge .seg.on{opacity:1}
+.gauge .seg:hover{opacity:1;stroke-width:28px;filter:saturate(1.6) brightness(1.08) drop-shadow(0 0 4px rgba(0,0,0,.25))}
+.m-tip b{font-size:12.5px}
+.gauge .needle{transition:transform 1s cubic-bezier(.2,.8,.2,1);transform-origin:100px 100px}
+.m-read{display:grid;gap:2px;min-width:0}
+.m-read .score{font-family:var(--serif);font-weight:700;font-size:44px;line-height:1;color:var(--navy);font-variant-numeric:tabular-nums}
+.m-read .score small{font-family:var(--sans);font-size:14px;font-weight:500;color:var(--muted)}
+.m-read .zone{font-weight:700;font-size:15px}
+.m-read .chg{font-size:12.5px;color:var(--fg-2)}
+.m-read .chg b.up{color:var(--up)} .m-read .chg b.down{color:var(--down)}
+.why{grid-column:1/-1;justify-self:start;margin-top:6px;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--navy);background:#fff;color:var(--navy);border-radius:8px;padding:5px 12px;font-size:13px;font-weight:600}
+@media (max-width:440px){.why{justify-self:center}}
+.why:hover{background:#eef2f9}
+.why::after{content:"";width:6px;height:6px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+.why[aria-expanded="true"]::after{transform:rotate(-135deg) translateY(-1px)}
+.m-tip{grid-column:1/-1;width:402px;max-width:100%;font-size:12px;line-height:1.4;color:var(--muted);height:2.8em;overflow:hidden}
+
+/* breakdown */
+.brk{border-top:1px solid var(--line);background:var(--tint);padding:18px 26px 20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px 32px}
+.brk[hidden]{display:none}
+@media (max-width:880px){.brk{grid-template-columns:minmax(0,1fr)}}
+.brk h4{margin:0 0 4px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--navy)}
+.brk .hint2{margin:0 0 10px;font-size:12.5px;color:var(--muted)}
+.brk{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+@media (max-width:880px){.brk{grid-template-columns:minmax(0,1fr)}}
+.pl{background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;overflow:hidden}
+.pl>summary{display:grid;grid-template-columns:minmax(0,1fr) 92px 30px 62px 12px;gap:10px;align-items:center;padding:10px 12px;font-size:13.5px}
+.pl>summary:hover{background:#fbfcfd}
+.pl>summary .nm b{font-weight:600}
+.pl>summary .nm small{display:block;font-size:11.5px;color:var(--muted)}
+.sbar{height:8px;border-radius:4px;background:#e3e7ee;overflow:hidden}
+.sbar span{display:block;height:100%;border-radius:4px}
+.pl .sc{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.pl .ct{font-size:12px;color:var(--fg-2);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pl>summary::after{content:"+";color:var(--muted);font-size:16px;line-height:1}
+.pl[open]>summary::after{content:"–"}
+.pl .pb{border-top:1px solid var(--line);padding:10px 12px 12px;display:grid;gap:10px;font-size:13px;color:var(--fg-2)}
+.iss{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}
+.iss .in{font-weight:600;color:var(--fg)}
+.iss .in small{font-weight:400;color:var(--muted)}
+.state{font-size:11.5px;font-weight:600;border-radius:999px;padding:1px 9px;border:1px solid;white-space:nowrap;align-self:start}
+.state.down{color:var(--down);background:var(--down-bg);border-color:var(--down-bd)} .state.flat{color:var(--flat);background:var(--flat-bg);border-color:var(--flat-bd)} .state.up{color:var(--up);background:var(--up-bg);border-color:var(--up-bd)}
+.iss .nt{grid-column:1/-1;line-height:1.45}
+.pick{border:0;background:none;padding:0;color:var(--navy);font-weight:600;font-size:12.5px;text-decoration:underline;text-underline-offset:2px;justify-self:start;grid-column:1/-1}
+.total{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:10px;padding:10px 12px;border-radius:10px;background:#eef2f9;font-size:13.5px}
+.total b{font-family:var(--serif);font-size:22px;color:var(--navy)}
+.method{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:10px}
+.method>summary{padding:10px 12px;font-size:13px;font-weight:600;color:var(--navy)}
+.method ul{margin:0;padding:0 14px 12px 30px;display:grid;gap:6px;font-size:12.5px;color:var(--fg-2);line-height:1.45}
+.method b{color:var(--fg)}
+.hist{width:100%;height:auto;display:block;overflow:visible}
+.hist .pt{cursor:pointer}
+.hnote{margin-top:6px;font-size:12.5px;color:var(--fg-2);min-height:1.5em}
+.hnote b{color:var(--navy)}
+.hnote .hmore{color:#717c90;font-size:11.5px}
+.dtag{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;margin-left:4px;background:#eef1f5;color:#525d70}
+.dtag.up{background:#e6f4ec;color:#0f7a47}.dtag.down{background:#fbe8ed;color:#BF0D3E}
+.hdet{margin-top:10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fafbfc;font-size:12.5px}
+.hdh{color:var(--fg-2);margin-bottom:6px}.hdh b{color:var(--navy)}
+.chg{margin-bottom:18px;padding:14px 16px;border:1px solid var(--line);border-left:3px solid var(--navy);border-radius:12px;background:#fafbfc}
+.chg h4{margin-top:0}
+.chgtop{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;font-size:13px;color:var(--fg-2)}
+.chgs{font-size:18px;color:var(--navy)}.chgw{flex:1 1 220px}
+.chgl{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.chgl li{padding:8px 10px;background:#fff;border:1px solid var(--line);border-radius:10px;font-size:12.5px}
+.chgl .cr{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}.chgl .cr b{color:var(--navy)}
+.chgl .cf{color:#717c90}.chgl .cp{margin-left:auto;font-weight:700}.chgl .cp.up{color:#0f7a47}.chgl .cp.down{color:#BF0D3E}
+.chgl p{margin:4px 0 0;color:var(--fg-2)}
+.chgl .cl{display:flex;flex-direction:column;gap:2px;margin-top:4px}.chgl .cl a{color:var(--navy);font-size:12px}
+
+/* status strip */
+.strip{border-top:1px solid var(--line);background:var(--tint);padding:12px 26px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:10px 24px;align-items:center}
+@media (max-width:880px){.strip{grid-template-columns:minmax(0,1fr)}}
+.st{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+.st .name{font-family:var(--serif);font-weight:700;font-size:19px;line-height:1;color:var(--navy)}
+.st .day{font-size:12px;font-weight:700;color:#fff;background:var(--red);border-radius:999px;padding:2px 9px}
+.steps{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.steps li{display:flex;flex-direction:column;gap:5px;font-size:10.5px;font-weight:500;color:var(--muted);line-height:1.2}
+.steps li::before{content:"";height:4px;border-radius:2px;background:var(--line-2)}
+.steps li.past::before{background:#8f9bb0} .steps li.now{color:var(--navy);font-weight:700} .steps li.now::before{background:var(--red)}
+.clocks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ck{min-width:0}
+.ck .n{font-family:var(--serif);font-weight:700;font-size:24px;line-height:1;color:var(--navy);font-variant-numeric:tabular-nums}
+.ck .n.tba{font-size:18px;color:var(--muted)}
+.ck .t{font-size:11.5px;font-weight:600;line-height:1.25;margin-top:3px}
+.ck .s{font-size:11px;color:var(--muted)}
+.ctx{font-size:12px;color:var(--fg-2)}
+.ctx b{color:var(--fg)}
+
+/* ---------- body grid ---------- */
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:32px;align-items:start;margin-top:32px;padding-bottom:40px}
+@media (max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.sec-h h3{margin:0;font-family:var(--sans);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--navy)}
+.sec-h .aux{font-size:12.5px;color:var(--muted)}
+
+/* story pieces */
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.meta{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.meta .outlet{font-weight:700;color:var(--navy);letter-spacing:.01em}
+.meta .outlet.sample{color:#8a6a10}
+.new{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;letter-spacing:.08em;color:#fff;background:var(--red);border-radius:999px;padding:2px 9px 2px 7px;line-height:1.4;white-space:nowrap}
+.new::before{content:"";width:6px;height:6px;border-radius:50%;background:#fff}
+@media (prefers-reduced-motion:no-preference){.new::before{animation:newp 1.6s ease-in-out infinite}@keyframes newp{0%,100%{opacity:1}50%{opacity:.25}}}
+.row .h .top-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.meta .sep{color:var(--line-2)}
+.ttl{font-family:var(--serif);font-weight:700;letter-spacing:-.01em;line-height:1.22;margin:0;text-wrap:balance}
+.ttl a{text-decoration:none}
+.ttl a:hover{text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:1.5px;text-underline-offset:4px}
+.sum{margin:0;color:var(--fg-2)}
+.kp{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.kp li{position:relative;padding-left:16px;font-size:14px;line-height:1.5;color:var(--fg-2)}
+.kp li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--red)}
+.kp li b{color:var(--fg);font-weight:600}
+.kp-h{font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{border:1px solid transparent;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:600;display:inline-flex;gap:5px;align-items:center;background:none}
+.tag.up{color:var(--up);background:var(--up-bg);border-color:var(--up-bd)} .tag.flat{color:var(--flat);background:var(--flat-bg);border-color:var(--flat-bd)} .tag.down{color:var(--down);background:var(--down-bg);border-color:var(--down-bd)}
+.tag:hover{border-color:currentColor}
+.read{display:inline-flex;align-items:center;gap:5px;font-size:13.5px;font-weight:600;color:var(--navy);text-decoration:none;border:1px solid #9aa6ba;border-radius:8px;padding:6px 12px;background:#fff;white-space:nowrap}
+.read:hover{border-color:var(--navy)}
+.read.off{color:var(--muted);border-style:dashed;font-weight:500}
+
+/* lead story */
+.lead{padding:26px 28px;display:grid;gap:14px}
+.lead .ttl{font-size:clamp(22px,2.4vw,28px)}
+.lead .sum{font-size:16px}
+.lead .kp-box{border-top:1px solid var(--line);padding-top:14px}
+@media (min-width:720px){.lead .kp{grid-template-columns:1fr 1fr;gap:10px 28px}}
+
+/* secondary stories */
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media (max-width:720px){.pair{grid-template-columns:minmax(0,1fr)}}
+.sub{padding:20px 22px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.sub .ttl{font-size:19px}
+.sub .sum{font-size:14.5px}
+.sub .foot{margin-top:auto;padding-top:4px}
+.sub .kp-box{border-top:1px solid var(--line);padding-top:12px}
+.sub .kp li{font-size:13.5px}
+.more-top{margin-top:14px;display:flex;justify-content:center}
+.more-top button{border:1px solid #9aa6ba;background:#fff;border-radius:999px;padding:6px 16px;font-size:13px;font-weight:600;color:var(--navy)}
+.more-top button:hover{border-color:var(--navy);background:#eef2f9}
+
+/* folded key points + earlier coverage */
+details>summary{list-style:none;cursor:pointer}
+details>summary::-webkit-details-marker{display:none}
+.more summary{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--navy)}
+.more summary::after{content:"";width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+.more[open] summary::after{transform:rotate(-135deg) translateY(-1px)}
+.more .kp{margin-top:10px}
+
+/* ---------- The Landscape: social buzz carousel + fan pulse, between top stories and earlier coverage ---------- */
+.land{margin-top:34px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px 20px 20px}
+.lh{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin:0 0 12px}
+.lh h3{margin:0;font-family:var(--sans);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--navy);display:flex;align-items:center;gap:10px}
+.lzlive{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--red);background:#fde7ed;border:1px solid #f5c2d0;border-radius:999px;padding:2px 9px 2px 7px}
+.lzlive::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--red)}
+@media (prefers-reduced-motion:no-preference){.lzlive::before{animation:newp 1.6s ease-in-out infinite}}
+.lctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lchips{display:flex;gap:6px;flex-wrap:wrap}
+.lchip{border:1px solid #aeb8c7;background:#fff;color:var(--fg-2);border-radius:999px;padding:5px 11px;font:600 12.5px/1 var(--sans);cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:32px}
+.lchip:hover{border-color:var(--navy)}
+.lchip[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.lchip i{width:7px;height:7px;border-radius:50%}
+.lchip .n{opacity:.6;font-weight:500}
+.nav{display:flex;gap:6px}
+.nav button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line-2);background:#fff;color:var(--navy);cursor:pointer;display:grid;place-items:center;font:600 15px/1 var(--sans)}
+.nav button:hover{border-color:var(--navy)}
+.nav button:focus-visible,.lchip:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.lbody{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.track{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;padding:10px 2px 12px;margin:-10px -2px 0;cursor:grab;user-select:none;-webkit-user-select:none}
+.track::-webkit-scrollbar{display:none}
+.track.drag{cursor:grabbing;scroll-behavior:auto}
+.track.drag .pc{pointer-events:none}
+.track:focus-visible{outline:2px solid var(--navy);outline-offset:4px;border-radius:14px}
+.pc{flex:0 0 calc((100% - 28px)/2.5);min-width:0;background:#fff;color:var(--fg);border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px;display:flex;flex-direction:column;gap:11px;box-shadow:0 1px 2px rgba(17,26,44,.05),0 8px 20px -12px rgba(17,26,44,.22);transition:transform .2s ease,box-shadow .2s ease;position:relative}
+.pc:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(17,26,44,.06),0 16px 28px -14px rgba(17,26,44,.3)}
+.pc img{-webkit-user-drag:none}
+@media (max-width:1000px){.pc{flex-basis:calc((100% - 28px)/2.3)}}
+@media (max-width:720px){.pc{flex-basis:calc((100% - 14px)/1.5)}}
+@media (max-width:520px){.pc{flex-basis:86%}}
+.pc .top{display:flex;align-items:center;gap:10px}
+.avw{position:relative;flex:none;width:44px;height:44px}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 13px/1 var(--sans);letter-spacing:.02em;overflow:hidden;background:#525d70}
+.av img{width:30px;height:30px;object-fit:contain}
+.av.logo{background:#fff;border:1px solid var(--line)}
+.av.word{font-size:10.5px;letter-spacing:0}
+.av svg{width:24px;height:24px;fill:rgba(255,255,255,.92)}
+.tb{position:absolute;right:-4px;bottom:-3px;min-width:22px;height:16px;padding:0 4px;border-radius:5px;border:2px solid #fff;color:#fff;font:800 8.5px/12px var(--sans);text-align:center;letter-spacing:.02em}
+.idn{min-width:0;flex:1}
+.idn .nm{font-weight:700;font-size:14.5px;line-height:1.2;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.idn .hd{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center}
+.pf svg{width:15px;height:15px;fill:#fff}
+.pf.x{background:#000} .pf.ig{background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fd5949 45%,#d6249f 60%,#285AEB 90%)} .pf.th{background:#000} .pf.tt{background:#000} .pf.q{background:var(--tint);border:1px solid var(--line)} .pf.q svg{fill:var(--red)}
+.side{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.side i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.s-league{color:#BF0D3E} .s-union{color:#1d4ed8} .s-player{color:#0f7a47} .s-fan{color:#b45309} .s-media{color:#525d70}
+.tx{margin:0;font-size:15.5px;line-height:1.5;color:var(--fg)}
+.tx .re{color:#1d6fd8}
+.pc.quote{background:linear-gradient(160deg,#fff 0%,#fff 55%,#fdf1f4 100%)}
+.pc.quote .tx{font-family:var(--serif);font-size:19px;line-height:1.35;font-weight:600}
+.att{font-size:13px;color:var(--fg-2)} .att b{color:var(--fg)}
+.md{position:relative;height:118px;border-radius:10px;overflow:hidden;display:flex;align-items:flex-end;padding:10px 12px;color:#fff;font-size:12px;font-weight:600;text-decoration:none;background:linear-gradient(135deg,#0a2b5e,#BF0D3E)}
+.md::before{content:"";position:absolute;inset:0;background:radial-gradient(rgba(255,255,255,.12) 1px,transparent 1.4px) 0 0/12px 12px}
+.md .ic{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;border:1px solid rgba(255,255,255,.4)}
+.md .ic svg{width:20px;height:20px;fill:#fff}
+.md.document{background:linear-gradient(135deg,#f5f6f8,#e4e8ee);color:var(--fg-2)} .md.document::before{background:repeating-linear-gradient(#0000 0 14px,rgba(4,30,66,.08) 14px 15px);inset:18px 26px 34px} .md.document .ic{background:#fff;border-color:var(--line-2)} .md.document .ic svg{fill:var(--navy)}
+.md span{position:relative}
+.bzempty{margin:6px 2px;font-size:14px;color:var(--muted)}
+.arch-bar{display:flex;justify-content:flex-end;margin-top:4px}
+.arch-btn{border:1px solid #aeb8c7;background:#fff;color:var(--navy);border-radius:999px;padding:5px 12px;font:600 12.5px/1 var(--sans);cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:30px}
+.arch-btn::after{content:"";width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.arch-btn[aria-expanded="true"]::after{transform:rotate(-135deg) translateY(-1px)}
+.arch-btn:hover{border-color:var(--navy)} .arch-btn .n{opacity:.6;font-weight:500}
+.arch{margin-top:10px;border:1px solid var(--line);border-radius:12px;background:var(--tint);max-height:360px;overflow:auto}
+.arch-h{margin:0;padding:10px 14px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line)}
+.arch ul{list-style:none;margin:0;padding:0}
+.ar{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:10px 14px;border-top:1px solid var(--line);background:#fff}
+.ar:first-child{border-top:0}
+.ad{font-size:12px;font-weight:600;color:var(--muted);padding-top:2px}
+.aw{display:flex;align-items:center;gap:7px;font-size:13px;min-width:0}
+.aw i{width:7px;height:7px;border-radius:50%;flex:none}
+.aw span{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aw em{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.06em;color:var(--red);background:#fde7ed;border-radius:999px;padding:1px 7px}
+.ab p{margin:3px 0 0;font-size:13.5px;line-height:1.45;color:var(--fg);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ar a{font-size:12px;font-weight:700;color:var(--navy);text-decoration:none;white-space:nowrap;padding-top:2px}
+@media (max-width:560px){.ar{grid-template-columns:minmax(0,1fr) auto}.ad{grid-column:1/-1}}
+.ft{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
+.ft a{color:var(--navy);font-weight:700;text-decoration:none;white-space:nowrap}
+.ft a:hover{text-decoration:underline}
+.pc.trend{border:2px solid var(--red);box-shadow:0 0 0 4px rgba(191,13,62,.10),0 8px 20px -12px rgba(191,13,62,.45)}
+.hot{align-self:flex-start;display:inline-flex;align-items:center;gap:5px;background:var(--red);color:#fff;font:800 10.5px/1 var(--sans);letter-spacing:.08em;padding:5px 9px 5px 7px;border-radius:999px}
+.hot svg{width:12px;height:12px;fill:#fff}
+.prog{height:3px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:2px}
+.prog span{display:block;height:100%;width:0;background:var(--navy);border-radius:2px}
+.prog.run span{animation:prog 9s linear forwards}
+.prog.held{opacity:.45}
+@keyframes prog{to{width:100%}}
+/* fan pulse */
+.fp{background:var(--tint);border:1px solid var(--line);border-radius:12px;padding:16px 20px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px 28px;align-items:start}
+.fp h4{grid-column:1/-1;margin:0;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.fp .c1{display:flex;flex-direction:column;gap:12px}
+.fp .rd{margin:0;font-family:var(--serif);font-weight:700;font-size:19px;line-height:1.25;color:var(--fg);text-wrap:balance}
+.fp .lb{font-size:12px;font-weight:600;color:var(--fg-2);margin-bottom:6px}
+.fbar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line);gap:2px}
+.fbar span{height:100%}
+.fbar .down,.lg i.down{background:var(--down)} .fbar .flat,.lg i.flat{background:#a3adbd} .fbar .navy,.lg i.navy{background:var(--navy)}
+.lg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:7px;font-size:12px;color:var(--fg-2)}
+.lg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.lg b{color:var(--fg);font-variant-numeric:tabular-nums}
+.fstats{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.fstats li{display:grid;grid-template-columns:50px minmax(0,1fr);gap:8px;align-items:baseline;font-size:13px;line-height:1.35;color:var(--fg-2)}
+.fstats b{font-family:var(--serif);font-size:22px;color:var(--navy);font-variant-numeric:tabular-nums;line-height:1}
+.chat{grid-column:1/-1;margin:0;font-size:13px;line-height:1.45;color:var(--fg-2);background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.chat b{color:var(--fg)}
+.fsrc{grid-column:1/-1;margin:0;font-size:11.5px;color:var(--muted);line-height:1.4}
+.fsrc a{color:var(--navy)}
+@media (max-width:720px){.fp{grid-template-columns:minmax(0,1fr)}.fp .fstats{border-top:1px solid var(--line);padding-top:12px}}
+
+.earlier{margin-top:34px}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid #aeb8c7;background:#fff;border-radius:999px;padding:3px 12px;font-size:12.5px;font-weight:600;color:var(--fg-2)}
+.chip:hover{border-color:var(--navy)}
+.chip[aria-pressed="true"]{border-color:var(--navy);color:#fff;background:var(--navy)}
+.period{overflow:hidden;margin-top:10px}
+.period>summary{display:flex;align-items:center;gap:10px;padding:14px 20px;font-weight:600;font-size:14.5px}
+.period>summary .cnt{font-size:12px;font-weight:500;color:var(--muted)}
+.period>summary .rng{margin-left:auto;font-size:12.5px;font-weight:400;color:var(--muted)}
+.period>summary::after{content:"";width:8px;height:8px;border-right:1.6px solid var(--muted);border-bottom:1.6px solid var(--muted);transform:rotate(45deg);margin:0 2px 3px 6px;transition:transform .15s}
+.period[open]>summary::after{transform:rotate(-135deg);margin-bottom:-3px}
+.period>summary:hover{background:var(--tint)}
+.row{border-top:1px solid var(--line)}
+.row>summary{display:grid;grid-template-columns:62px minmax(0,1fr) 16px;gap:4px 14px;align-items:start;padding:13px 20px}
+.row>summary:hover{background:var(--tint)}
+.row .d{font-size:12.5px;color:var(--muted);padding-top:3px;line-height:1.3}
+.row .d small{display:block;font-size:11px;white-space:nowrap}
+.row .h{display:grid;gap:3px}
+.row .h .outlet{font-size:11.5px;font-weight:700;color:var(--navy);letter-spacing:.02em}
+.row .h .t{font-family:var(--serif);font-weight:600;font-size:16.5px;line-height:1.3}
+.row>summary::after{content:"+";font-size:18px;line-height:1;color:var(--muted);padding-top:3px}
+.row[open]>summary::after{content:"–"}
+.row .body{padding:0 20px 18px 96px;display:grid;gap:12px}
+@media (max-width:560px){.row>summary{grid-template-columns:minmax(0,1fr) 16px}.row .d{display:none}.row .body{padding-left:20px}}
+.empty{padding:16px 20px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+
+.filterbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 18px;margin-bottom:12px;font-size:14px}
+.filterbar button{margin-left:auto;border:1px solid var(--line-2);background:#fff;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600}
+.link-why{display:grid;gap:3px;border-left:4px solid var(--flat);background:var(--flat-bg);border-radius:0 8px 8px 0;padding:10px 14px;font-size:14px;line-height:1.45;color:var(--fg)}
+.link-why .lw-h{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--flat)}
+.link-why.up{border-color:var(--up);background:var(--up-bg)} .link-why.up .lw-h{color:var(--up)}
+.link-why.down{border-color:var(--down);background:var(--down-bg)} .link-why.down .lw-h{color:var(--down)}
+.kp li.hl{background:#fff4c2;border-radius:6px;padding:4px 8px 4px 22px;margin-left:-6px;color:var(--fg)}
+.kp li.hl::before{left:8px;top:calc(.62em + 4px)}
+.src-note{margin:20px 2px 0;font-size:12px;color:var(--muted)}
+
+/* ---------- aside ---------- */
+/* Industry Impact: a slim right-hand panel; each group folds open on click */
+aside{position:static}
+@media (max-width:980px){aside{position:static}}
+aside .hint{margin:-6px 0 12px;font-size:12.5px;color:var(--muted)}
+#impact{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.group{border-top:1px solid var(--line)}
+.group:first-child{border-top:0}
+.group>summary{list-style:none;cursor:pointer}
+.group>summary::-webkit-details-marker{display:none}
+.gh{display:flex;align-items:center;gap:9px;padding:10px 14px;font-weight:600;font-size:13.5px}
+.gh::after{content:"";width:6px;height:6px;border-right:1.6px solid var(--muted);border-bottom:1.6px solid var(--muted);transform:rotate(45deg) translateY(-2px);transition:transform .15s;margin-left:6px}
+.group[open] .gh::after{transform:rotate(-135deg) translateY(-1px)}
+.gpv{display:block;padding:0 14px 11px 43px;margin-top:-6px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.group[open] .gpv{display:none}
+.gh i{font-style:normal;font-size:10px;width:20px;height:20px;border-radius:6px;display:grid;place-items:center;border:1px solid transparent}
+.up .gh i{color:var(--up);background:var(--up-bg);border-color:var(--up-bd)} .flat .gh i{color:var(--flat);background:var(--flat-bg);border-color:var(--flat-bd)} .down .gh i{color:var(--down);background:var(--down-bg);border-color:var(--down-bd)}
+.up .gh{color:var(--up)} .flat .gh{color:var(--flat)} .down .gh{color:var(--down)}
+.gh .n{margin-left:auto;font-size:11.5px;font-weight:600;color:var(--muted);background:#f1f3f7;border-radius:999px;padding:1px 8px}
+.imp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;width:100%;text-align:left;background:#fff;border:0;border-top:1px solid var(--line);padding:7px 14px 7px 43px}
+.imp b{font-size:13px}
+.imp:hover{background:var(--tint)}
+.imp[aria-pressed="true"]{background:#eef2f9;box-shadow:inset 3px 0 0 var(--navy)}
+.imp b{font-weight:600;font-size:13px}
+.imp .ds{grid-column:1/-1;font-size:12px;color:var(--muted);line-height:1.4;display:none}.imp[aria-pressed="true"] .ds{display:block}
+.imp .c{font-size:12px;font-weight:500;color:var(--navy);white-space:nowrap}
+.tipline{display:flex;align-items:center;gap:16px;margin:22px 0 0;padding:11px 16px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--navy);border-radius:10px;font-size:13px;color:var(--fg-2);line-height:1.45}
+.tipline b{color:var(--fg)}
+.tipline a{flex:0 0 auto;font-weight:600;color:#fff;background:var(--red);text-decoration:none;border:1px solid var(--red);border-radius:8px;padding:6px 12px;white-space:nowrap}
+.tipline a:hover{background:#a00b34;border-color:#a00b34}
+@media (max-width:640px){.tipline{flex-direction:column;align-items:flex-start;gap:8px}}
+.foot-note{margin:14px 2px 0;font-size:11.5px;color:var(--muted);line-height:1.45}
+</style>
+
+<header class="bar">
+  <div class="wrap bar-in pad">
+    <div class="brand">
+      <img class="gse" src="gse.png" alt="GSE Research &amp; Insights">
+      <span class="sep" aria-hidden="true"></span>
+      <img class="mlb" src="mlb.png" alt="MLB">
+      <h1>MLB Lockout Tracker<small>Labor news from credited sources, updated through the day</small></h1>
+    </div>
+    <div class="live">
+      <span class="mock" id="mockBadge">Mock · sample data</span>
+      <span><span class="dot" aria-hidden="true"></span>Updated <b id="updated"></b></span>
+      <span>Next update <b id="next"></b></span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap pad">
+  <section class="outlook" aria-labelledby="ol-h">
+    <div class="ol-row">
+      <div class="ol-main">
+        <span class="eyebrow" id="olDate"></span>
+        <h2 id="ol-h"></h2>
+        <p class="dek" id="olDek"></p>
+      </div>
+      <div class="meter" id="meter" aria-label="Deal Outlook Index">
+        <svg class="gauge" id="gauge" viewBox="0 -10 200 122" role="img"></svg>
+        <div class="m-read">
+          <span class="eyebrow">Deal Outlook Index</span>
+          <span class="score" id="mScore"></span>
+          <span class="zone" id="mZone"></span>
+          <span class="chg" id="mChg"></span>
+        </div>
+        <div class="m-tip" id="mTip">Hover the meter to see each range.</div>
+        <button type="button" class="why" id="whyBtn" aria-expanded="false" aria-controls="brk">How did we get here?</button>
+      </div>
+    </div>
+    <div class="brk" id="brk" hidden>
+      <div>
+        <div class="chg" id="chg"></div>
+        <h4>How today's score is built</h4>
+        <p class="hint2">Four weighted pillars, each scored 0–100 from what credited stories report. Open a pillar to see what's behind it.</p>
+        <div id="pillars"></div>
+      </div>
+      <div>
+        <h4>Index over time</h4>
+        <p class="hint2">A new point each day the score moves. Hover a point for the quick reason; click it for the full reasoning.</p>
+        <svg class="hist" id="hist" viewBox="0 0 420 150" role="img" aria-label="Deal Outlook Index over time"></svg>
+        <div class="hnote" id="hnote"></div>
+        <div class="hdet" id="hdet" hidden></div>
+        <details class="method">
+          <summary>How stories are scored</summary>
+          <ul>
+            <li><b>Only negotiation news counts.</b> Business stories such as sponsorship or revenue stay in "Industry Impact" and don't move the index.</li>
+            <li><b>Substance over subject.</b> A story moves the index only if it reports a change: a new proposal, a concession, a session held or cancelled, an on-record statement. Recaps and explainers score zero.</li>
+            <li><b>Source strength.</b> On the record or official 1.0, named reporter citing sources 0.7, analysis or opinion 0.3.</li>
+            <li><b>Counted once.</b> The same event covered by several outlets counts one time.</li>
+            <li><b>Quiet stretches are expected.</b> Talks aren't expected to pick up until closer to spring training, so silence alone doesn't lower the score. Momentum drops only when a calendar milestone passes without talks (mid-January, camps opening, spring games).</li>
+            <li><b>Small, news-driven moves.</b> Day to day, news moves the score between −5 and +5. Issue gaps hold until a position actually changes.</li>
+            <li><b>Guardrails.</b> Milestones and official events can move it more, up to ±10 in a day. A tentative agreement moves it to 90+. Cancelled regular-season games cap it at 30.</li>
+          </ul>
+        </details>
+      </div>
+    </div>
+    <div class="strip">
+      <div>
+        <div class="st"><span class="eyebrow">Current status</span><span class="name" id="stageName"></span><span class="day" id="stageDay"></span></div>
+        <ol class="steps" id="steps"></ol>
+      </div>
+      <div class="clocks" id="clocks"></div>
+    </div>
+  </section>
+
+  <div class="grid wide">
+    <main id="news">
+      <div class="card filterbar" id="filterbar" hidden><span id="filterText"></span><button type="button" id="clearFilter">Back to all news</button></div>
+      <div id="topWrap">
+        <div class="sec-h"><h3>Top stories</h3><button type="button" class="panel-btn" id="showPanel" aria-expanded="false">Industry Impact ›</button></div>
+        <div id="top"></div>
+      </div>
+      <div class="tipline" role="note" aria-label="Tip Line">
+        <div><b>Hearing something?</b> Pass along what you're hearing around the industry on the lockout. The task force reviews every tip, and reports on what's verified.</div>
+        <a href="https://forms.cloud.microsoft/r/bt4fsf8CwG" target="_blank" rel="noopener noreferrer">Click here to submit a tip ›</a>
+      </div>
+      <section class="land" id="landWrap" aria-labelledby="landH">
+        <div class="lh">
+          <h3 id="landH">The Landscape<span class="lzlive">BUZZ</span></h3>
+          <div class="lctl">
+            <div class="lchips" id="bzChips" role="group" aria-label="Filter posts"></div>
+            <div class="nav"><button type="button" id="bzPrev" aria-label="Previous posts">&#8249;</button><button type="button" id="bzPlay" aria-label="Pause rotation">&#10074;&#10074;</button><button type="button" id="bzNext" aria-label="Next posts">&#8250;</button></div>
+          </div>
+        </div>
+        <div class="lbody">
+          <div>
+            <div class="track" id="bzTrack" tabindex="0" aria-roledescription="carousel" aria-label="Social buzz: drag or use the arrows to browse"></div>
+            <div class="prog" id="bzProg"><span></span></div>
+            <div class="arch-bar"><button type="button" class="arch-btn" id="bzArch" aria-expanded="false" aria-controls="bzArchPanel" hidden>Past highlights <span class="n" id="bzArchN">0</span></button></div>
+            <div class="arch" id="bzArchPanel" hidden>
+              <p class="arch-h">Bigger posts from official accounts, reporters and trending moments, after they leave the carousel. Newest first.</p>
+              <ul id="bzArchList"></ul>
+            </div>
+          </div>
+          <div class="fp" id="fans" role="region" aria-label="Fan pulse"></div>
+        </div>
+      </section>
+      <div class="earlier" id="earlierWrap">
+        <div class="sec-h"><h3 id="earlierH">Earlier coverage</h3><div class="filters" id="cats" role="group" aria-label="Filter by topic"></div></div>
+        <div id="earlier"></div>
+      </div>
+      <p class="src-note">Sources: ESPN, MLB.com, CBS Sports, NBC Sports, Forbes, AP. Every story links to its original article.</p>
+    </main>
+
+    <aside aria-labelledby="h-impact">
+      <div class="sec-h"><h3 id="h-impact">Industry Impact</h3><button type="button" class="panel-btn" id="hidePanel">Hide</button></div>
+      <p class="hint">Pick an item to see the stories behind it.</p>
+      <div id="impact"></div>
+      <p class="foot-note">Prepared by GSE Research &amp; Insights. Independent tracker, not affiliated with MLB.</p>
+    </aside>
+  </div>
+</div>
+
+<script>
+// ---------- Tracker data (sample). Live: the update agent rewrites this each run, including the outlook headline. ----------
+let DATA = {"categories":["Negotiations","Business","History","Legal"],"currentStage":1,"dates":{"openingDay":"2027-03-25","openingNight":"2027-03-24","pitchersCatchers":"2027-02-09","springGames":"2027-02-19"},"history":[{"date":"2026-12-08","note":"Lockout begins; union vows not to accept a cap, no talks scheduled","score":30,"since":"2026-12-02"},{"changes":[{"from":35,"links":["espn-talks-resume-thu"],"pts":1.8,"to":42,"what":"Bargaining momentum","why":"Talks scheduled (two sessions), moved +7 under the step 5 rule of +5 to +10 for talks scheduled."}],"date":"2026-12-10","delta":2,"note":"Official and ESPN reports say bargaining resumes Thursday, with a second session Dec. 17. No position on the cap has changed.","score":32,"short":"MLB and union schedule talks for Thursday and Dec. 17","since":"2026-12-09"},{"changes":[{"from":42,"links":["espn-first-session-dec10"],"pts":1.3,"to":47,"what":"Bargaining momentum","why":"A bargaining session was held (+5 under the step 5 rule of +5 to +10), reported by MLB.com and ESPN."},{"from":30,"links":["espn-first-session-dec10"],"pts":0.2,"to":33,"what":"Other items","why":"ESPN reported progress on non-core items without a formal agreement, so the score moved +3."}],"date":"2026-12-15","delta":1,"note":"MLB and the union held their first session of the lockout on Dec. 10 and set another for Dec. 17. No cap movement; non-core items advanced slightly.","score":33,"short":"First lockout session held; no movement on the cap","since":"2026-12-10"}],"impact":[{"desc":"Team sponsorship hit a record $2.12B in 2026","dir":"up","links":["sponsor"],"name":"Sponsorship spend","why":{"sponsor":{"pt":0,"text":"Team sponsorship reached a record $2.12B in 2026, up 7.3% from 2025."}}},{"desc":"A record $12.9B in 2026","dir":"up","links":["history"],"name":"League revenue","why":{"history":{"pt":4,"text":"MLB revenue reached a record $12.9B in 2026, according to the AP."}}},{"desc":"Owners' $1M offer would raise the floor from $780K","dir":"up","links":["mlb-lockout-begins","minsal","where"],"name":"Minimum salary","why":{"minsal":{"pt":0,"text":"Owners raised their minimum salary offer to $1M for 2027; the union wants $1.5M."},"mlb-lockout-begins":{"pt":2,"text":"The owners' offer raises the minimum salary to $1M in 2027, up from $780K."},"where":{"pt":4,"text":"Owners offered $1M for 2027; the union wants $1.5M."}}},{"desc":"High school draft ban dropped; union countered on international signings","dir":"up","links":["intl","where"],"name":"Draft talks","why":{"intl":{"pt":4,"text":"MLB withdrew its proposal to bar high school players from the draft."},"where":{"pt":3,"text":"MLB dropped the high school draft ban but still wants an international draft."}}},{"desc":"Camps Feb. 9, Opening Day Mar. 24 unchanged; union rejected 154-game plan","dir":"flat","links":["nbc-154-game-rejected","espn-lockout-passan","espn-manfred-hopeful","espn-whats-next-labor","espn-tv-deadline","espn-cactus-letter"],"name":"2027 schedule","why":{"espn-cactus-letter":{"pt":2,"text":"The letter warns a disruption to 2027 spring training would hurt Arizona's tourism economy."},"espn-lockout-passan":{"pt":4,"text":"Camps are still set to open Feb. 9, with Opening Day March 24."},"espn-manfred-hopeful":{"pt":0,"text":"Manfred says the goal is a deal without disrupting the 2027 season."},"espn-tv-deadline":{"pt":1,"text":"Teams play their 60th games by end of May; MLB needs a 102-game season to satisfy TV deals, per league sources."},"espn-whats-next-labor":{"pt":2,"text":"ESPN says a deal would be needed by about May to avoid extending TV deals if 60+ games are lost."},"nbc-154-game-rejected":{"pt":0,"text":"The union rejected MLB's 162-to-154-game proposal, leaving the schedule as is."}}},{"desc":"TV deals extend a year if about 60 games are lost","dir":"flat","links":["espn-lockout-passan","forbes-manfred-tv","espn-whats-next-labor","espn-tv-deadline"],"name":"Media partners","why":{"espn-lockout-passan":{"pt":4,"text":"No games are scheduled until camps open Feb. 9, so no broadcasts are affected yet."},"espn-tv-deadline":{"pt":0,"text":"Missing 60+ games would extend national TV deals through 2029, delaying a new rights negotiation."},"espn-whats-next-labor":{"pt":2,"text":"Losing 60+ games in 2027 would extend most national TV deals by a year."},"forbes-manfred-tv":{"pt":0,"text":"National TV deals extend one year if about 60 games are missed; Manfred says that won't alter the cap push."}}},{"desc":"Winter meetings canceled; Arizona warns on spring training","dir":"down","links":["espn-winter-meetings","espn-cactus-letter"],"name":"Offseason events","why":{"espn-cactus-letter":{"pt":1,"text":"Arizona leaders warn a spring training disruption would hit a Cactus League economy worth $806.9 million."},"espn-winter-meetings":{"pt":0,"text":"The annual winter meetings, where the sport often makes its biggest deals, are officially canceled."}}},{"desc":"Frozen until a new deal; clubs and players can't communicate","dir":"down","links":["mlb-lockout-begins","faq"],"name":"Free agency and trades","why":{"faq":{"pt":2,"text":"A lockout stops transactions involving 40-man rosters, including free agent signings and trades."},"mlb-lockout-begins":{"pt":1,"text":"No free agent signings or trades are allowed, and players and clubs can't communicate until a new deal."}}},{"desc":"Owners require a cap; the union calls it a non-starter","dir":"down","links":["espn-lockout-passan","cap","where","espn-talks-resume-thu"],"name":"Salary cap standoff","why":{"cap":{"pt":4,"text":"The union says any cap is a non-starter."},"espn-lockout-passan":{"pt":-1,"text":"Two days of bargaining made no progress on the owners' push for a salary cap."},"espn-talks-resume-thu":{"pt":2,"text":"Management insists on a cap and floor while players say they have no interest in a cap system."},"where":{"pt":0,"text":"Owners propose a $258.2M cap and $180.2M floor starting in 2028; the union offers a low-spending tax instead."}}},{"desc":"2027 billing paused until a new CBA is reached","dir":"down","links":["forbes-mlbtv-billing"],"name":"MLB.TV subscriptions","why":{"forbes-mlbtv-billing":{"pt":0,"text":"MLB will not bill MLB.TV subscribers for 2027 until a new CBA is in place."}}}],"index":[{"issues":[{"links":["espn-lockout-passan","espn-manfred-hopeful","cap"],"name":"Salary cap and floor","note":"Owners say there's no deal without a cap and floor; the union's Bruce Meyer calls the cap \"the nuclear bomb.\"","score":10,"state":"Stalemate","w":50},{"links":["espn-manfred-hopeful","mlb-lockout-begins","where"],"name":"Revenue split","note":"MLB wants a 50-50 split from 2028; the union agreed to equal sharing of local media revenue, a small area of overlap.","score":25,"state":"Far apart","w":20},{"links":["mlb-lockout-begins","espn-lockout-passan","minsal"],"name":"Minimum salary","note":"Owners offer $1M for 2027; the union wants $1.5M.","score":40,"state":"Apart","w":10},{"links":["intl","where"],"name":"Draft and international signing","note":"Owners dropped the high school draft ban; the union countered the international draft with a signing plan. No new movement reported.","score":45,"state":"Apart","w":10},{"links":["espn-first-session-dec10","nbc-154-game-rejected","espn-lockout-passan"],"name":"Other items","note":"ESPN reports progress on non-core items such as discipline and grievances; the union rejected MLB's 154-game schedule plan. Luxury tax and free agency rules remain open.","score":33,"state":"Far apart","w":10}],"key":"issues","name":"Gap on core issues","score":21.8,"weight":50},{"key":"momentum","links":["espn-first-session-dec10","espn-talks-resume-thu","mlb-lockout-begins"],"name":"Bargaining momentum","note":"MLB and the MLBPA held their first bargaining session of the lockout on Dec. 10 and are set to meet again Dec. 17. The meeting produced no movement on the cap.","score":47,"state":"Talks underway","weight":25,"why":{"espn-first-session-dec10":{"pt":0,"text":"The sides met Dec. 10, their first sit-down since the lockout began."}}},{"key":"tone","links":["espn-mlbpa-bullied","forbes-manfred-tv","espn-manfred-hopeful"],"name":"Tone","note":"Union leader Bruce Meyer says players won't be bullied into a cap and calls it an \"owner protection plan\"; MLB has sued the union. Manfred still says the goal is a full 2027 season.","score":30,"state":"Tense","weight":15,"why":{"espn-mlbpa-bullied":{"pt":1,"text":"Meyer called the lockout \"a choice by the owners to bully and break the union.\""}}},{"key":"precedent","links":["history"],"name":"Precedent","note":"Recent lockouts (1973, 1976, 2021–22) ended without a season lost; the 1994–95 strike is the exception. Kept fixed so noise can't swing the index.","score":60,"state":"Fixed anchor","weight":10}],"lockoutStart":"2026-12-02","milestones":[],"mock":false,"news":[{"addedAt":"2026-12-15T08:09:00-05:00","cat":"Negotiations","date":"2026-12-11","id":"forbes-creative-no-cap","isNew":true,"outlet":"Forbes","points":[["Binary fight","Dan Freedman argues the dispute has become a strict choice between implementing a cap or avoiding one."],["Alternatives","He points to pooling local TV money, a salary floor and limits on the number of high-salary contracts as ways to address revenue gaps."],["Sketched terms","The framework includes a $180.2 million floor, a high-salary limit starting in 2030, transition years in 2027 and 2028, and a rising competitive balance tax."],["Opinion","This is a columnist's proposal, not a bargaining position from either side."]],"summary":"A Forbes column argues the sides could bridge the cap dispute with a floor, a high-salary limit and a competitive balance tax instead of a formal cap.","title":"MLB Could End The Lockout With A New Creative Approach Without A 'Cap'","url":"https://www.forbes.com/sites/danfreedman/2026/12/11/mlb-could-end-the-lockout-with-a-new-creative-approach-without-a-cap/"},{"addedAt":"2026-12-11T08:08:00-05:00","cat":"Legal","date":"2026-12-10","id":"espn-congress-letter","isNew":false,"outlet":"ESPN","points":[["Twelve signers","Twelve Democratic House members signed, including Val Hoyle, Mark Pocan and Steve Cohen."],["Questions","The questions range from the timing of the lockout to team financials."],["Good faith","The letter urges the league to bargain in good faith toward a mutually agreeable contract with the MLBPA."],["Response","MLB has not answered the letter but issued a statement saying its litigation is meant to keep both sides at the bargaining table."]],"summary":"Twelve House Democrats sent Manfred a letter with questions about the lockout, with answers requested by Dec. 23.","title":"U.S. representatives question Manfred, urge league to 'bargain in good faith'","url":"https://www.espn.com/mlb/story/_/id/50746182/us-representatives-query-manfred-mlb-lockout"},{"addedAt":"2026-12-11T08:08:00-05:00","cat":"Business","date":"2026-12-10","id":"espn-cactus-letter","isNew":false,"outlet":"ESPN","points":[["Who signed","Gov. Katie Hobbs, the Cactus League CEO, six host-city mayors and the president of the Salt River Pima-Maricopa Indian Community signed the letter."],["Economic stake","The letter cites an Arizona State University estimate that the 2026 Cactus League generated $806.9 million in economic impact."],["Spring training","The letter warns a disruption to 2027 spring training would hurt Arizona's tourism economy."]],"publishedAt":"2026-12-10T18:09:00-05:00","summary":"Arizona's governor and the Cactus League wrote to Manfred warning that a spring training disruption would hurt the state's economy.","title":"Cactus League letter to Rob Manfred warns of MLB lockout's impact on Arizona","url":"https://www.espn.com/mlb/story/_/id/50746100/cactus-league-letter-warns-mlb-lockout-impact-arizona"},{"addedAt":"2026-12-10T18:09:00-05:00","cat":"Negotiations","date":"2026-12-10","id":"espn-first-session-dec10","isNew":false,"outlet":"ESPN","points":[["First session","The sides met Thursday, Dec. 10, in New York, their first sit-down since the league locked out players."],["No cap movement","There was no movement on the league's desire to implement a salary cap and floor."],["Non-core progress","ESPN reports progress on non-core economic issues, with discussion of player discipline, investigations and grievances."],["Short meeting","The meeting lasted under an hour."],["Next session","The sides will meet again next week, Dec. 17, before a holiday break."]],"summary":"MLB and the MLBPA held their first bargaining session since the lockout began, with no movement on the salary cap and floor.","title":"MLB, MLBPA meet for 1st time since lockout, make no progress on salary cap issue","url":"https://www.espn.com/mlb/story/_/id/50743637/mlb-players-union-meet-make-no-headway-salary-cap"},{"addedAt":"2026-12-10T18:09:00-05:00","cat":"Negotiations","date":"2026-12-10","id":"nbc-154-game-rejected","isNew":false,"outlet":"NBC Sports","points":[["Schedule proposal","MLB offered 154 games and a best-of-seven Division Series; the union said no at the commissioner's office."],["Tied to cap","Management had said the plan was contingent on players accepting a salary cap."],["Other changes","The offer also added nine postseason days off, let higher seeds pick early-round opponents, and made most Mondays off starting in 2029."],["Next meeting","The sides are set to meet again Dec. 17."]],"summary":"The union rejected MLB's proposal to cut the schedule from 162 to 154 games and expand the Division Series to best-of-seven.","title":"Players reject MLB's proposal to shorten season in first meeting since lockout","url":"https://www.nbcsports.com/mlb/news/players-reject-mlbs-proposal-to-shorten-season-in-first-meeting-since-lockout"},{"addedAt":"2026-12-10T08:08:00-05:00","cat":"Business","date":"2026-12-10","id":"forbes-drug-testing","isNew":false,"outlet":"Forbes","points":[["Program ended","The joint drug program ended alongside the CBA on Dec. 1, so its testing rules and penalties are on hold."],["No announcement","The article says neither MLB nor the MLBPA formally announced the suspension."],["Precedent","Testing was also suspended from Dec. 2, 2021, to March 10, 2022, during the last lockout."]],"summary":"Forbes contributor Bernie Pleskoff reports MLB's player drug testing is paused until a new CBA is reached.","title":"Major League Baseball Has Suspended Player Drug Testing","url":"https://www.forbes.com/sites/berniepleskoff/2026/12/10/major-league-baseball-has-suspended-player-drug-testing/"},{"addedAt":"2026-12-09T18:25:00-05:00","cat":"Negotiations","date":"2026-12-09","id":"cbs-union-solidarity","isNew":false,"outlet":"CBS Sports","points":[["Unified now","Owners say they will not move forward without a salary cap, and players say they will never accept one."],["Pressure later","The piece argues that holding the line in December is different from holding it in March, June or September, with younger, lower-paid players and agents more worried about missed pay."],["Stipend","The MLBPA can fund a $225,000 stipend through the 2028 season for players who opt in, with $15,000 payments in early January, Feb. 1 and March 1."],["Union view","Players and union officials argue a cap and floor are a way for owners to raise franchise valuations."]],"summary":"CBS Sports examines whether the players' unified stance against a salary cap can hold as the lockout wears on.","title":"MLB players united against salary cap, but lockout threatens to test union solidarity","url":"https://www.cbssports.com/mlb/news/mlb-players-united-salary-cap-lockout-mlbpa-solidarity/"},{"addedAt":"2026-12-09T08:09:00-05:00","cat":"Negotiations","date":"2026-12-08","id":"espn-talks-resume-thu","isNew":false,"outlet":"ESPN","points":[["Thursday session","The sides are set to resume bargaining Thursday at the commissioner's office, the first talks since owners locked out the union."],["Second meeting","Another session is planned for Dec. 17."],["Core dispute","Management is insisting any agreement include a salary cap and floor, while players say they have no interest in a cap system."],["NLRB charge","MLB has said it plans to file an unfair labor practice charge alleging the union won't bargain in good faith on the cap; none had been filed yet."]],"publishedAt":"2026-12-08T18:14:00-05:00","summary":"MLB and the MLBPA will return to the bargaining table Thursday for the first time since the Dec. 2 lockout began.","title":"MLB, players' union set to resume labor talks on Thursday","url":"https://www.espn.com/mlb/story/_/id/50726030/mlb-players-union-set-resume-labor-talks-thursday"},{"addedAt":"2026-12-09T08:09:00-05:00","cat":"Business","date":"2026-12-08","id":"espn-tv-deadline","isNew":false,"outlet":"ESPN","points":[["60-game trigger","If 60 or more regular-season games are missed, the league's national television deals would be extended through the 2029 season."],["Not a hard cutoff","Teams are scheduled to play their 60th games by the end of May, but league sources say MLB just needs a 102-game season to satisfy the deals."],["Manfred's view","Manfred has downplayed the provision, saying the cap-and-floor reform is many multiples more important than the TV contract being extended a year."]],"summary":"ESPN explains how a 60-game threshold in MLB's national TV contracts could shape how long owners hold out.","title":"The most important date in MLB lockout? Why TV deadline could make or break 2027 season","url":"https://www.espn.com/mlb/story/_/id/50722858/lockout-tv-rights-deal-2027-season"},{"addedAt":"2026-12-08T13:09:00-05:00","cat":"Business","date":"2026-12-04","id":"nbc-fan-pitch","isNew":false,"outlet":"NBC Sports","points":[["Owners' campaign","Owners launched a \"Level the Playing Field\" campaign with its own website, fact sheets, an FAQ and a minute-long spot with fan testimonials for a salary cap and parity."],["Expert view","Georgetown's Brooks Holtom argues the owners are winning the messaging fight because the campaign speaks directly to fans."],["Union side","Union interim head Bruce Meyer has appeared on baseball podcasts arguing a new financial system isn't needed."],["Risk","Experts warn that missed games could cost the sport younger fans."]],"summary":"Owners and the union are both courting fans with messaging campaigns as the lockout begins.","title":"There's no baseball, but MLB owners and players are pitching hard to sway fans during labor fight","url":"https://www.nbcsports.com/mlb/news/theres-no-baseball-but-mlb-owners-and-players-are-pitching-hard-to-sway-fans-during-labor-fight"},{"addedAt":"2026-12-08T10:43:00-05:00","cat":"Negotiations","date":"2026-12-08","id":"espn-whats-next-labor","isNew":false,"outlet":"ESPN","points":[["No dates","Union head Bruce Meyer said, \"We don't have anything scheduled at the moment, but I anticipate that we will continue to meet.\""],["Last lockout","In 2021-22 the sides did not bargain again on core economics until Jan. 13, 42 days after the lockout began."],["TV deadline","If MLB loses 60 or more games in 2027, most national TV deals extend by a year, so a deal would be needed by about the start of May to avoid that."],["Cap gap","MLB's latest proposal has a $258.2 million cap and $180.2 million floor starting in 2028; the union opposes any cap."]],"summary":"ESPN looks at when talks may resume and how the 2021-22 lockout, which ran 99 days, compares with this one.","title":"What's next in MLB's labor mess? When will baseball return? What we can learn from the last lockout","url":"https://www.espn.com/mlb/story/_/id/50714955/lockout-labor-cba-line-issues-lessons"},{"addedAt":"2026-12-08T10:43:00-05:00","cat":"Business","date":"2026-12-07","id":"forbes-manfred-bluejays","isNew":false,"outlet":"Forbes","points":[["Manfred quote","In an interview with Chris Russo, Manfred said, \"The Blue Jays have always been a supporter of a salary cap.\""],["Since 1994","Manfred said the club's ownership has backed a cap and floor going back to 1994."],["Player contact","With 40-man players barred from team staff, Toronto's players are communicating through union reps Louis Varland and Trey Yesavage."]],"summary":"Manfred cited Toronto's ownership as a longtime supporter of a salary cap in a radio interview.","title":"MLB Commissioner Sends Blue Jays Update Immediately After Lockout","url":"https://www.forbes.com/sites/peterchawaga/2026/12/07/mlb-commissioner-sends-blue-jays-update-immediately-after-lockout/"},{"addedAt":"2026-12-08T11:05:00-05:00","cat":"Business","date":"2026-12-07","id":"espn-winter-meetings","isNew":false,"outlet":"ESPN","points":[["Canceled","The annual winter meetings, where the sport comes together and often makes its biggest deals of the year, are officially canceled."],["San Diego","The meetings would have begun Dec. 7 in San Diego."],["Looking back","ESPN's writers recall memorable meetings moments, including the 1990 Padres–Blue Jays trade."]],"publishedAt":"2026-12-07T07:00:00-05:00","summary":"ESPN marks the cancellation of this year's winter meetings, which were set to open Dec. 7 in San Diego, with its writers' memories of past meetings.","title":"Why we'll miss winter meetings as MLB lockout continues","url":"https://www.espn.com/mlb/story/_/id/50686278/winter-meetings-deals-moments-stories-lockout"},{"addedAt":"2026-12-04T18:08:00-05:00","cat":"Business","date":"2026-12-04","id":"forbes-mlbtv-billing","isNew":false,"outlet":"Forbes","points":[["Billing paused","Subscribers will not be billed for 2027 until a new CBA is reached."],["Renewal process","Once a deal is in place, standard auto-renewal starts, with an email on pricing and billing dates about 15 days beforehand."],["Open questions","It remains unclear what the final pricing structure will look like or whether games will be canceled."]],"publishedAt":"2026-12-04T11:59:00-05:00","summary":"MLB will not charge MLB.TV subscribers for the 2027 season until a new collective bargaining agreement is in place.","title":"MLB To Stop Billing For MLB.TV Until After Lockout","url":"https://www.forbes.com/sites/maurybrown/2026/12/04/mlb-to-stop-billing-for-mlbtv-until-after-lockout/"},{"addedAt":"2026-12-08T11:05:00-05:00","cat":"Negotiations","date":"2026-12-04","id":"forbes-competitive-balance","isNew":false,"outlet":"Forbes","points":[["14-team playoffs","Forbes' Maury Brown points to a 14-team postseason as a way to add competitive balance without a salary cap."],["Past pushback","MLB floated 14 teams in 2020 and during bargaining; the union pushed back and accepted a 12-team format."],["More revenue","Brown argues two more playoff teams would add postseason games and revenue."]],"summary":"An analysis arguing MLB could improve competitive balance without a salary cap, starting with a larger playoff field.","title":"Without A Salary Cap, MLB Could Add Competitive Balance With Its Own Plan","url":"https://www.forbes.com/sites/maurybrown/2026/12/04/without-a-salary-cap-mlb-could-add-competitive-balance-with-its-own-plan/"},{"addedAt":"2026-12-04T08:08:00-05:00","cat":"Negotiations","date":"2026-12-04","id":"espn-mlbpa-stipends","isNew":false,"outlet":"ESPN","points":[["Stipend plan","Players who opt in would receive $225,000, paid as $15,000 in early January, Feb. 1 and March 1, then $30,000 a month from April through September."],["Board vote","The union's 38-man executive board voted unanimously for the payments, per sources."],["Union funds","The union's latest LM-2 filing showed $415 million in Treasury securities, cash and other investments at the end of 2025."],["Opt-in","A significant number of players plan not to opt in, sources said."]],"publishedAt":"2026-12-04T02:08:00-05:00","summary":"The MLBPA's executive board voted to begin optional stipend payments to players during the lockout, sources told ESPN.","title":"Sources: MLBPA to start stipend payments it says could last through 2028","url":"https://www.espn.com/mlb/story/_/id/50682472/mlbpa-start-stipend-payments-amid-lockout-2028"},{"addedAt":"2026-12-04T08:08:00-05:00","cat":"Business","date":"2026-12-03","id":"forbes-manfred-tv","isNew":false,"outlet":"Forbes","points":[["TV clause","National TV deals with FOX, TBS, NBC and ESPN, set to end in 2028, extend a year if about 60 games are missed."],["Manfred's view","He called it a terrible miscalculation to think the extension clause would shape the league's bargaining stance."],["Owners' resolve","Manfred said cap-and-floor reform matters far more than a one-year extension and owners would wait for a higher-value next deal."],["Union response","The MLBPA declined to comment, saying it does not have access to the contracts showing the 60-game provisions."]],"summary":"Manfred said on SiriusXM that the one-year TV extension tied to missed games will not change owners' push for a cap.","title":"Manfred Says 'Terrible Miscalculation' To Think TV Deals Will Stop Lockout","url":"https://www.forbes.com/sites/maurybrown/2026/12/03/manfred-says-terrible-miscalculation-to-think-tv-deals-will-stop-lockout/"},{"addedAt":"2026-12-04T13:08:00-05:00","cat":"Negotiations","date":"2026-12-01","id":"mlb-commissioner-letter-dec1","isNew":false,"outlet":"MLB.com","points":[["Season goal","Manfred says MLB remains committed to reaching an agreement without disrupting the 2027 season."],["Spending gap","The letter cites a $451 million gap between the highest- and lowest-spending clubs this year."],["MLB's offer","The proposal includes a $1 million minimum salary, earlier free agency access for more than 500 players and elimination of the Qualifying Offer."],["Union criticism","Manfred says the Players Association has so far been unwilling to engage at the table on leveling the playing field."]],"summary":"Manfred's letter to fans, dated Dec. 1, explains the lockout and describes MLB's proposal.","title":"Commissioner letter to fans December 2026","url":"https://www.mlb.com/news/featured/commissioner-letter-to-fans-december-2026"},{"addedAt":"2026-12-02T13:04:00-05:00","cat":"Negotiations","date":"2026-12-02","id":"espn-mlbpa-bullied","isNew":false,"outlet":"ESPN","points":[["Union stance","Speaking in Scottsdale, Meyer said the union will resist management's attempt to change the sport's economic system."],["Meyer quote","Meyer called the lockout \"a choice by the owners to bully and break the union.\""],["Cap criticism","Meyer called the salary cap \"just an owner protection plan.\""]],"publishedAt":"2026-12-02T12:09:00-05:00","summary":"Hours after the lockout began, MLBPA interim executive director Bruce Meyer said players will not accept the owners' salary-cap push.","title":"MLBPA says it won't be bullied into salary cap amid lockout","url":"https://www.espn.com/mlb/story/_/id/50665111/mlbpa-says-bullied-salary-cap-amid-lockout"},{"addedAt":"2026-12-02T11:30:00-05:00","cat":"Negotiations","date":"2026-12-02","id":"mlb-lockout-begins","isNew":false,"outlet":"MLB.com","points":[["Talks broke off","Tuesday's session ended early in the afternoon, roughly nine hours before the CBA expired."],["What's frozen","No free agent signings or trades, and players and clubs can't communicate until a new deal is reached."],["Owners' offer","A $258.2M cap and $180.2M floor starting in 2028, a 50-50 revenue split, and a $1M minimum salary in 2027 (up from $780K)."],["Union's view","The MLBPA said owners are \"needlessly halting an industry that is currently thriving.\""],["Next step","Manfred said MLB intends to \"offer some dates and see if we can get back in a room.\""]],"publishedAt":"2026-12-02T00:01:00-05:00","summary":"MLB locked out the players at 12:01 a.m. ET after Tuesday's session in Scottsdale ended without a deal and with no further meetings planned.","title":"Without agreement on new CBA, MLB commences lockout","url":"https://www.mlb.com/news/mlb-lockout-begins-december-2-2026"},{"addedAt":"2026-12-02T11:30:00-05:00","cat":"Negotiations","date":"2026-12-01","id":"espn-manfred-hopeful","isNew":false,"outlet":"ESPN","points":[["Season goal","\"It is our intention to make an agreement without disrupting the 2027 season.\""],["Why talks ended","Manfred said it became \"clear that an agreement was not going to be reached\" on Tuesday."],["Some overlap","The union agreed to MLB's plan to share local media revenue equally."],["Lawsuit","MLB sued the MLBPA last week to have the lockout declared legal; Manfred said it was filed \"to keep people at the negotiating table.\""],["Last time","After the 2021–22 lockout began, the sides took about six weeks to return to the table."]],"publishedAt":"2026-12-01T23:10:00-05:00","summary":"Manfred said the league still aims to play a full 2027 season, but called the union's lack of engagement on the cap the biggest obstacle.","title":"Manfred hopeful for full season but notes players' lack of 'engagement' on cap proposal","url":"https://www.espn.com/mlb/story/_/id/50660261/manfred-hopeful-2027-notes-gulf-players-cap"},{"addedAt":"2026-12-02T11:30:00-05:00","cat":"Negotiations","date":"2026-12-01","id":"espn-lockout-passan","isNew":false,"outlet":"ESPN","points":[["Union's offer","A $300M luxury tax threshold (now $244M), a $1.5M minimum salary and a $180M pre-arbitration bonus pool."],["Contract limits","MLB proposes maximum contracts of five years for free agents and six for re-signings, with salaries capped at 15% of the cap."],["Payroll gap","The 2026 gap between the top and bottom payrolls was $446M."],["War chests","MLB set aside about $2.25B; the MLBPA holds $415M."],["Calendar","Spring Training camps are set to open Feb. 9, with Opening Day March 24."]],"publishedAt":"2026-12-01T19:00:00-05:00","summary":"Two days of bargaining produced no progress on the owners' push for a salary cap, leading to baseball's 10th work stoppage.","title":"MLB locks out players after reaching deadlock over salary cap","url":"https://www.espn.com/mlb/story/_/id/50657752/mlb-lock-players-reaching-impasse-salary-cap"},{"addedAt":"2026-12-02T11:30:00-05:00","cat":"Negotiations","date":"2026-12-02","id":"cbs-lockout","isNew":false,"outlet":"CBS Sports","points":[["Timing","The lockout began at 12:01 a.m. ET on Dec. 2, minutes after the CBA expired at 11:59 p.m."],["Manfred's letter","\"There are no further meetings scheduled this evening.\""],["The goal","Manfred's letter said the lockout is meant \"to motivate the parties to move towards each other at the bargaining table.\""]],"publishedAt":"2026-12-02T00:01:00-05:00","summary":"CBS Sports' guide to how the lockout began and what's at stake as the owners push for a payroll cap and floor.","title":"MLB locks out players amid owners' push for salary cap: Inside the 10th work stoppage in league history","url":"https://www.cbssports.com/mlb/news/mlb-lockout-owners-mlbpa-salary-cap/"},{"cat":"Negotiations","date":"2026-12-01","id":"faq","isNew":false,"outlet":"ESPN","points":[["The deadline","The current CBA expires at 11:59 p.m. ET on Dec. 1."],["Main sticking point","Owners say they won't sign a deal without a salary cap and floor; the union opposes a cap."],["What a lockout freezes","Transactions involving 40-man rosters stop, including free agent signings and trades."],["Last time","The 2021–22 lockout ran 99 days and ended before any regular-season games were lost."]],"summary":"A guide to the deadline, what a lockout freezes, and the salary cap fight at the center of the talks.","title":"Countdown to 11:59 p.m. ET: Everything you need to know about MLB's looming lockout","url":"https://www.espn.com/mlb/story/_/id/50647854/2026-mlb-lockout-deadline-faq-salary-cap"},{"cat":"Negotiations","date":"2026-11-30","id":"where","isNew":false,"outlet":"MLB.com","points":[["Owners' cap","A $258.2M cap and $180.2M floor starting in 2028, tied to a 50-50 revenue split."],["Union alternative","Instead of a cap, a tax on teams that spend below 50% of the lowest luxury tax threshold."],["Revenue share dispute","MLB says players get about 47% of revenue today; the union says the proposal would cut a share it puts above 55%."],["Draft","MLB dropped its plan to bar high school players from the draft but still wants an international draft."],["Minimum salary","Owners offered $1M for 2027; the union wants $1.5M."]],"summary":"MLB's rundown of each side's latest positions going into the deadline.","title":"Here's where CBA negotiations stand ahead of the Dec. 1 deadline","url":"https://www.mlb.com/news/where-do-cba-negotiations-stand-entering-dec-1-2026-deadline"},{"cat":"History","date":"2026-11-30","id":"history","isNew":false,"outlet":"ESPN","points":[["Tenth stoppage","A lockout would be MLB's 10th work stoppage and the second lockout in five years."],["2021–22","The last lockout ran Dec. 2 to March 10 (99 days). Opening Day moved back a week, and all 162 games were played."],["Spring-only lockouts","The 1973 and 1976 lockouts cost only Spring Training games."],["Worst case","The 1994–95 strike wiped out 669 games and the 1994 World Series, plus 252 games in 1995."],["Revenue","MLB revenue reached a record $12.9B in 2026, according to the AP."]],"summary":"ESPN walks through baseball's nine previous work stoppages and what they suggest about this one.","title":"A brief history of MLB labor stoppages, plus lessons, ahead of the expected lockout","url":"https://www.espn.com/mlb/story/_/id/50634601/history-lessons-labor-stoppages-lockout"},{"cat":"Negotiations","date":"2026-11-23","id":"minsal","isNew":false,"outlet":"ESPN","points":[["Owners' offer","A $1M minimum salary for all players in 2027."],["Union's ask","$1.5M in 2027, rising 10% a year to $2.2M by 2031."],["Where it stands today","The current minimum salary is $780K."],["Gap","The offers are $500K apart for 2027, and the gap widens each year after."]],"summary":"Owners raised their minimum salary proposal, though the two sides remain apart.","title":"As lockout looms, MLB raises its minimum salary offer","url":"https://www.espn.com/mlb/story/_/id/50576198/mlb-offers-higher-minimum-player-salaries-lockout-looms"},{"cat":"Negotiations","date":"2026-11-20","id":"intl","isNew":false,"outlet":"ESPN","points":[["Enforcement","Financial penalties and suspensions for teams that make early verbal agreements with young international players."],["Bonus pools","Larger pools, the ability to roll over unused space, and separate pools for players with limited foreign pro experience."],["Small markets","A one-time $1M pool increase for small-market clubs, plus $500K after a postseason appearance."],["Owners' draft","MLB's June plan called for an international draft at age 18: 12 rounds with a $200M bonus pool."],["Domestic draft","MLB withdrew its proposal to bar high school players from the draft."]],"summary":"The union countered the owners' international draft with a plan to tighten the current signing system.","title":"MLBPA offers an international signing plan, no draft","url":"https://www.espn.com/mlb/story/_/id/50542420/mlbpa-offers-intl-signing-plan-no-draft"},{"cat":"Negotiations","date":"2026-11-03","id":"cap","isNew":false,"outlet":"MLB.com","points":[["New numbers","A $258.2M cap and $180.2M floor starting in 2028, up from $245.3M and $171.2M starting in 2027 in May."],["Revenue split","Tied to a 50-50 split of revenue between owners and players; individual contracts would also be capped."],["Flexibility","Teams could spend as little as 90% of the floor in 2028 ($162.18M) but must average the full floor over three years."],["Payroll impact","Based on 2026 payrolls, eight teams would need to cut a combined $528M and 12 would need to add $636M."],["Union response","The union says any cap is a non-starter."]],"summary":"Owners pushed the salary cap start back a year and raised both the cap and the floor.","title":"MLB increases cap and floor in latest proposal, sets 2028 target","url":"https://www.mlb.com/news/mlb-increases-cap-and-floor-in-latest-proposal-sets-2028-target"},{"cat":"Business","date":"2026-10-29","id":"sponsor","isNew":false,"outlet":"Forbes","points":[["Record total","$2.12B across all 30 clubs, up 7.3% from an adjusted $1.98B in 2025."],["Deal volume","3,732 total deals, up just 1.2%, so the growth came from bigger deals."],["Deal size","The average deal was worth $590K."],["Longer view","Team sponsorship is up 57% since 2022 ($1.35B), per Sports Business Journal."]],"summary":"Team sponsorship revenue hit an all-time high, based on SponsorUnited data.","title":"MLB sees record $2.12 billion team sponsorship revenues for 2026 season","url":"https://www.forbes.com/sites/maurybrown/2026/10/29/mlb-sees-record-212-billion-team-sponsorship-revenues-for-2026-season/"}],"nextUpdate":"1:00 PM ET","outlook":{"dek":"The sides have met once since the Dec. 2 lockout with no movement on the cap. Lawmakers want Manfred's answers by Dec. 23; camps open Feb. 9 and Opening Day is March 24.","headline":"No new talks yet; MLB and the union meet again Thursday, Dec. 17"},"stages":["Negotiating","Lockout","Spring Training at risk","Games cancelled","Deal reached"],"top":["espn-first-session-dec10","nbc-154-game-rejected","espn-congress-letter","espn-cactus-letter","espn-tv-deadline"],"updated":"2026-12-15T08:09:00-05:00"};
+// ---------- rendering
+// History: one point per stretch of unchanged score, dated at its latest day, with "since" = first day of the stretch
+function histRuns(hist, cur){
+  const out = [];
+  (hist||[]).forEach(h=>{
+    const s = h.score==null ? cur : h.score, last = out[out.length-1];
+    if (last && last.score===s){ last.date = h.date; last.note = h.note || last.note; }
+    else out.push({...h, score:s, since: h.since || h.date, delta: h.delta!=null ? h.delta : (last ? s-last.score : null)});
+  });
+  return out;
+}
+// "What changed" list for one history reading: each pillar/issue move with points and the stories behind it
+function chgHTML(h, D){
+  if (!h || !(h.changes||[]).length) return "";
+  const safeU = u => /^https:\/\//.test(u||"") ? esc(u) : "#";
+  const byId = id => (D.news||[]).find(n=>n.id===id);
+  return `<ul class="chgl">${h.changes.map(c=>{
+    const pts = c.pts==null ? "" : `<span class="cp ${c.pts>0?"up":c.pts<0?"down":""}">${c.pts>0?"+":""}${(+c.pts).toFixed(1)} pts</span>`;
+    const ft = (c.from!=null && c.to!=null) ? `<span class="cf">${esc(c.from)} → ${esc(c.to)}</span>` : "";
+    const links = (c.links||[]).map(byId).filter(Boolean).map(n=>`<a href="${safeU(n.url)}" target="_blank" rel="noopener">${esc(n.outlet)}: ${esc(n.title)} ↗</a>`).join("");
+    return `<li><div class="cr"><b>${esc(c.what)}</b>${ft}${pts}</div>${c.why?`<p>${esc(c.why)}</p>`:""}${links?`<div class="cl">${links}</div>`:""}</li>`;
+  }).join("")}</ul>`;
+}
+let HSEL = null; // history point the reader clicked; kept across live re-renders
+const dSign = d => d==null ? "" : d>0 ? "+"+d : d<0 ? String(d).replace("-","−") : "±0";
+const DAY = 864e5, $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ymd = s => { const [y,m,d] = s.split("-").map(Number); return Date.UTC(y,m-1,d); };
+const fmt = (s,o) => new Date(ymd(s)).toLocaleDateString("en-US",Object.assign({timeZone:"UTC"},o||{month:"short",day:"numeric"}));
+const ARROW = {up:"▲", flat:"–", down:"▼"}, GROUP = {up:"Trending up", flat:"No change", down:"Trending down"};
+let state = {cat:"All", impact:null};
+const nowOf = D => D.mock ? new Date(D.asOf) : new Date();
+const todayOf = D => { const n = nowOf(D); const p = new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York"}).format(n); return ymd(p); };
+const rel = (s,today) => { const d = Math.round((today-ymd(s))/DAY); return d===0?"Today":d===1?"Yesterday":fmt(s); };
+const ago = (s,today) => Math.round((today-ymd(s))/DAY);
+
+// Fallback headline if an update ever arrives without one
+function autoOutlook(D){
+  const c = {up:0,flat:0,down:0}; D.impact.forEach(x=>c[x.dir]++);
+  const tone = c.up>c.down ? "up" : c.down>c.up ? "down" : "flat";
+  return {tone, toneLabel:{up:"Improving",flat:"Steady",down:"Softening"}[tone],
+    headline:`${D.stages[D.currentStage]} continues as both sides keep talking`,
+    dek:`${c.up} areas trending up, ${c.flat} unchanged and ${c.down} trending down since the last update.`};
+}
+
+// ---------- Deal Outlook Index ----------
+// Each "How this affects" item counts +1 (up), 0 (no change) or -1 (down), weighted by its number of linked stories.
+// Index = 50 + 50 × (net / total weight), so 50 is neutral, 0 is fully negative and 100 is fully positive.
+const ZONES = [
+  {max:20, name:"Stalled",      color:"#b81f45", desc:"Talks have broken down or stories point sharply negative"},
+  {max:40, name:"Strained",     color:"#e0809a", desc:"More setbacks than progress"},
+  {max:60, name:"Steady",       color:"#a3adbd", desc:"Talks ongoing, with progress and setbacks roughly balanced"},
+  {max:80, name:"Progressing",  color:"#6cc199", desc:"More movement toward a deal than away from it"},
+  {max:100,name:"Near a deal",  color:"#0f7a47", desc:"Stories point to an agreement taking shape"}
+];
+const zoneOf = s => ZONES.find(z=>s<=z.max) || ZONES[4];
+// Index = Σ (pillar weight × pillar score) / 100. The issues pillar is itself a weighted average of its issues.
+function indexOf(D){
+  const pillars = D.index.map(p=>{
+    const score = p.issues ? p.issues.reduce((s,x)=>s+x.w*x.score,0)/p.issues.reduce((s,x)=>s+x.w,0) : p.score;
+    return {...p, score, pts: p.weight*score/100};
+  });
+  return {score: Math.round(pillars.reduce((s,p)=>s+p.pts,0)), pillars};
+}
+const dirOf = s => s>60 ? "up" : s<=40 ? "down" : "flat";
+let PICKS = [];
+const polar = (r,deg) => [100 + r*Math.cos(deg*Math.PI/180), 100 - r*Math.sin(deg*Math.PI/180)];
+function arc(r,a0,a1){ const [x0,y0]=polar(r,a0), [x1,y1]=polar(r,a1); return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`; }
+
+function renderMeter(D){
+  const {score, pillars} = indexOf(D), z = zoneOf(score);
+  const segs = ZONES.map((zz,i)=>{ const a0=180-i*36-(i?1:0), a1=180-(i+1)*36+(i<4?1:0);
+    return `<path class="seg${zz===z?" on":""}" data-z="${i}" d="${arc(80,a0,a1)}" stroke="${zz.color}" stroke-width="22" fill="none"><title>${zz.name} (${i*20}–${zz.max})</title></path>`; }).join("");
+  const ticks = [0,50,100].map(v=>{ const [x,y]=polar(100,180-v*1.8); return `<text x="${x.toFixed(1)}" y="${(y+(v===50?2:10)).toFixed(1)}" font-size="9" fill="#717c90" text-anchor="middle" font-family="Inter,Arial">${v}</text>`; }).join("");
+  $("gauge").innerHTML = `${segs}${ticks}
+    <g class="needle" id="needle" style="transform:rotate(-90deg)"><path d="M100 30 L104.5 100 L95.5 100 Z" fill="#041E42"/></g>
+    <circle cx="100" cy="100" r="8" fill="#041E42"/><circle cx="100" cy="100" r="3" fill="#fff"/>`;
+  $("gauge").setAttribute("aria-label", `Deal Outlook Index ${score} of 100: ${z.name}`);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ $("needle").style.transform = `rotate(${score*1.8-90}deg)`; }));
+  $("mScore").innerHTML = `${score}<small> / 100</small>`;
+  $("mZone").textContent = z.name; $("mZone").style.color = z.color==="#a3adbd" ? "#525d70" : z.color;
+  // The last history entry is the current reading; compare with the one before it
+  const hs = histRuns(D.history, score), prev = hs.length>1 ? hs[hs.length-2] : null, cur = hs[hs.length-1];
+  if (prev){ const d = score-prev.score; $("mChg").innerHTML = `<b class="${d>0?"up":d<0?"down":""}">${d>0?"▲ +"+d:d<0?"▼ "+d:"No change"}</b> since ${fmt(prev.date)}`; }
+  else if (cur && cur.since) $("mChg").innerHTML = `<b>No change</b> since ${fmt(cur.since)}`;
+  else $("mChg").textContent = "First live reading";
+  $("gauge").querySelectorAll(".seg").forEach(p=>{
+    const show = ()=>{ const zz=ZONES[+p.dataset.z]; $("mTip").innerHTML = `<b style="color:${zz.color==="#a3adbd"?"#525d70":zz.color}">${zz.name}</b> · ${zz.desc}`; };
+    p.addEventListener("mouseenter",show); p.addEventListener("click",show);
+  });
+  $("gauge").onmouseleave = ()=>{ $("mTip").textContent = z.desc + "."; };
+  $("mTip").textContent = z.desc + ".";
+
+  // breakdown: pillars
+  PICKS = [];
+  const pick = (name, s, links, desc, why) => { if (!links || !links.length) return ""; PICKS.push({name, desc, why, dir:dirOf(s), links});
+    return `<button type="button" class="pick" data-pick="${PICKS.length-1}">See ${links.length} ${links.length===1?"story":"stories"} →</button>`; };
+  const barCol = s => { const c = zoneOf(s).color; return c; };
+  $("pillars").innerHTML = pillars.map(p=>{
+    const body = p.issues
+      ? p.issues.map(x=>`<div class="iss"><span class="in">${esc(x.name)} <small>· ${x.w}% of pillar · ${x.score}</small></span><span class="state ${dirOf(x.score)}">${esc(x.state)}</span><span class="nt">${esc(x.note)}</span>${pick(x.name,x.score,x.links,x.note,x.why)}</div>`).join("")
+      : `<div class="iss"><span class="in">${esc(p.state)}</span><span class="state ${dirOf(p.score)}">${Math.round(p.score)} / 100</span><span class="nt">${esc(p.note)}</span>${pick(p.name,p.score,p.links,p.note,p.why)}</div>`;
+    return `<details class="pl"><summary>
+        <span class="nm"><b>${esc(p.name)}</b><small>${p.weight}% weight</small></span>
+        <span class="sbar"><span style="width:${p.score}%;background:${barCol(p.score)}"></span></span>
+        <span class="sc">${Math.round(p.score)}</span>
+        <span class="ct">${p.pts.toFixed(1)} pts</span>
+      </summary><div class="pb">${body}</div></details>`;
+  }).join("") + `<div class="total"><span>Index = sum of weighted pillar points</span><b>${score}</b></div>`;
+
+  // breakdown: history chart
+  const H = histRuns(D.history, score);
+  if (!H.length){ $("hist").innerHTML=""; return; }
+  const X0=44,X1=404,Y=v=>120-v*1.1, xs = H.map((_,i)=>H.length<2?X1:X0+(X1-X0)*i/(H.length-1));
+  const bands = ZONES.map((zz,i)=>`<rect x="${X0}" y="${Y(zz.max)}" width="${X1-X0}" height="${22}" fill="${zz.color}" opacity=".10"/>`).join("");
+  const grid = [0,50,100].map(v=>`<text x="${X0-6}" y="${Y(v)+3}" font-size="9" fill="#717c90" text-anchor="end" font-family="Inter,Arial">${v}</text>`).join("");
+  const line = H.map((h,i)=>`${i?"L":"M"}${xs[i].toFixed(1)} ${Y(h.score).toFixed(1)}`).join(" ");
+  const step = Math.ceil(H.length/7), showLbl = i => H.length<=8 || i===0 || i===H.length-1 || i%step===0;
+  const dcol = d => d>0 ? "#0f7a47" : d<0 ? "#BF0D3E" : "#717c90";
+  const pts = H.map((h,i)=>`<g class="pt" data-h="${i}" tabindex="0" role="button" aria-label="${esc(fmt(h.since||h.date))}: ${h.score}${h.delta?" ("+dSign(h.delta)+")":""}"><circle cx="${xs[i]}" cy="${Y(h.score)}" r="12" fill="transparent"/><circle cx="${xs[i]}" cy="${Y(h.score)}" r="${i===H.length-1?5.5:4}" fill="${i===H.length-1?"#BF0D3E":"#041E42"}" stroke="#fff" stroke-width="2"/></g>
+    <text x="${xs[i]}" y="${Y(h.score)-10}" font-size="10" font-weight="600" fill="#111a2c" text-anchor="middle" font-family="Inter,Arial">${h.score}${h.delta?`<tspan font-size="8.5" fill="${dcol(h.delta)}"> ${dSign(h.delta)}</tspan>`:""}</text>
+    ${showLbl(i)?`<text x="${xs[i]}" y="143" font-size="9.5" fill="#717c90" text-anchor="${H.length<2||i===H.length-1?"end":i===0?"start":"middle"}" font-family="Inter,Arial">${H.length<2 && h.since && h.since!==h.date ? "Since "+fmt(h.since) : fmt(h.since||h.date)}</text>`:""}`).join("");
+  $("hist").innerHTML = `${bands}${grid}<path d="${line}" fill="none" stroke="#041E42" stroke-width="2" stroke-linejoin="round"/>${pts}`;
+  const span = h => h.since && h.since!==h.date ? fmt(h.since)+"–"+fmt(h.date) : fmt(h.date);
+  const dTag = h => h.delta ? ` <span class="dtag ${h.delta>0?"up":"down"}">${dSign(h.delta)}</span>` : "";
+  // hover/focus: one-line reason; click: full reasoning underneath
+  const note = i => { const h=H[i]; $("hnote").innerHTML = `<b>${span(h)} · ${h.score} (${zoneOf(h.score).name})</b>${dTag(h)} ${esc(h.short || h.note || "")}${(h.changes||[]).length?' <span class="hmore">Click the dot for the reasoning.</span>':""}`; };
+  const detail = i => { const h=H[i], body = chgHTML(h, D);
+    $("hdet").innerHTML = body ? `<div class="hdh"><b>${span(h)} · ${h.score}</b>${dTag(h)} ${esc(h.note||"")}</div>${body}` : `<div class="hdh"><b>${span(h)} · ${h.score}</b> ${esc(h.note||"")}</div>`;
+    $("hdet").hidden = false; };
+  $("hist").querySelectorAll(".pt").forEach(g=>{ const i=+g.dataset.h; g.addEventListener("mouseenter",()=>note(i)); g.addEventListener("focus",()=>note(i)); g.addEventListener("click",()=>{ HSEL=H[i].since||H[i].date; note(i); detail(i); }); g.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); HSEL=H[i].since||H[i].date; note(i); detail(i); } }); });
+  $("hist").onmouseleave = ()=>note(H.length-1);
+  note(H.length-1); { const si = H.findIndex(h=>(h.since||h.date)===HSEL); if (si>=0) detail(si); else $("hdet").hidden = true; }
+
+  // breakdown: what changed since the last reading
+  if (H.length>1){
+    const cur = H[H.length-1], prev = H[H.length-2];
+    $("chg").innerHTML = `<h4>What changed since ${fmt(prev.date)}</h4>
+      <div class="chgtop"><span class="chgs">${prev.score} → <b>${cur.score}</b></span>${dTag(cur)}<span class="chgw">${esc(cur.note||cur.short||"")}</span></div>
+      ${chgHTML(cur, D) || '<p class="hint2">No pillar-level detail was recorded for this change.</p>'}`;
+  } else {
+    $("chg").innerHTML = `<h4>What changed</h4><div class="chgtop"><span class="chgs"><b>${H[0].score}</b></span><span class="chgw">No change since ${fmt(H[0].since||H[0].date)}. The index moves only when news changes a pillar or a calendar milestone passes without talks.</span></div>`;
+  }
+}
+$("whyBtn").addEventListener("click", ()=>{ const b=$("whyBtn"), open=b.getAttribute("aria-expanded")!=="true"; b.setAttribute("aria-expanded",open); $("brk").hidden=!open; b.textContent = open ? "Hide the breakdown" : "How did we get here?"; });
+
+function renderTop(D){
+  const today = todayOf(D);
+  $("mockBadge").hidden = !D.mock;
+  $("updated").textContent = new Date(D.updated).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZone:"America/New_York"}) + " ET";
+  $("next").textContent = D.nextUpdate;
+  const o = D.outlook && D.outlook.headline ? D.outlook : autoOutlook(D);
+  $("olDate").textContent = "Today's outlook · " + new Date(today).toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",timeZone:"UTC"});
+  $("ol-h").textContent = o.headline; $("olDek").textContent = o.dek;
+
+  const lockDay = Math.max(0, Math.floor((today - ymd(D.lockoutStart))/DAY) + 1);
+  $("stageName").textContent = D.stages[D.currentStage];
+  $("stageDay").textContent = lockDay ? `Day ${lockDay}` : "Pending";
+  $("steps").innerHTML = D.stages.map((s,i)=>`<li class="${i<D.currentStage?"past":i===D.currentStage?"now":""}"${i===D.currentStage?' aria-current="step"':""}>${esc(s)}</li>`).join("");
+  const until = s => Math.max(0, Math.round((ymd(s)-today)/DAY));
+  const cds = [
+    D.dates.pitchersCatchers ? {n:until(D.dates.pitchersCatchers), t:"Days to camps opening", s:fmt(D.dates.pitchersCatchers)}
+                             : {n:"TBA", tba:true, t:"Pitchers & catchers report", s:"Mid-February"},
+    {n:until(D.dates.springGames), t:"Days to Spring Training games", s:`Begin ${fmt(D.dates.springGames)}`},
+    {n:until(D.dates.openingNight), t:"Days to Opening Night", s:`${fmt(D.dates.openingNight)} · Opening Day ${fmt(D.dates.openingDay)}`}
+  ];
+  $("clocks").innerHTML = cds.map(k=>`<div class="ck"><div class="n${k.tba?" tba":""}">${esc(k.n)}</div><div><div class="t">${esc(k.t)}</div><div class="s">${esc(k.s)}</div></div></div>`).join("");
+}
+
+const tagsFor = (D,n) => D.impact.map((x,k)=>({x,k})).filter(o=>o.x.links.includes(n.id)).map(({x,k})=>`<button type="button" class="tag ${x.dir}" data-imp="${k}">${ARROW[x.dir]} ${esc(x.name)}</button>`).join("");
+const readFor = n => n.url ? `<a class="read" href="${esc(n.url)}" target="_blank" rel="noopener">Read on ${esc(n.outlet)} ↗</a>` : `<span class="read off">Link appears when live</span>`;
+const titleFor = n => n.url ? `<a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>` : esc(n.title);
+// Publish time in ET from publishedAt (ISO with offset), e.g. "7:00 PM ET"; blank when the source gave no time
+const pubTime = n => { const t = n.publishedAt ? Date.parse(n.publishedAt) : NaN; return isNaN(t) ? "" : new Date(t).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",timeZone:"America/New_York"}) + " ET"; };
+// NEW for 24 hours after the agent added the story (addedAt); older data without addedAt falls back to isNew
+const isFresh = n => { const t = n.addedAt ? Date.parse(n.addedAt) : NaN; return isNaN(t) ? !!n.isNew : (Date.now() - t) < DAY; };
+const newTag = n => isFresh(n) ? '<span class="new" title="Added in the last 24 hours">NEW</span>' : "";
+const metaFor = (n,today) => `<div class="meta"><span class="outlet${n.url?"":" sample"}">${esc(n.outlet)}</span>${newTag(n)}<span class="sep">|</span><span>${rel(n.date,today)}${pubTime(n)?" · "+pubTime(n):""}</span></div>`;
+const kpList = (n,max,hl) => `<ul class="kp">${n.points.slice(0,max||n.points.length).map(([b,t],i)=>`<li${i===hl?' class="hl"':""}><b>${esc(b)}.</b> ${esc(t)}</li>`).join("")}</ul>`;
+
+// Why a story is linked to an item. The update agent writes item.why[storyId] = {text, pt}
+// (pt = index of the key point it rests on, -1 if none). Without it, fall back to the key point
+// that shares the most words with the item's name and description.
+const STOP = new Set("the and for with that this from into over than their they them have has had will would been were what when where which while about after before under amid more most only also just each every other some such then there these those your ours".split(" "));
+const words = s => String(s).toLowerCase().replace(/[^a-z0-9$.%\s-]/g," ").split(/\s+/).filter(w=>w.length>2 && !STOP.has(w));
+function linkReason(item, n){
+  const w = item.why && item.why[n.id];
+  if (w && w.text) return {text:w.text, pt: Number.isInteger(w.pt) ? w.pt : -1};
+  const key = new Set(words(item.name+" "+(item.desc||"")));
+  let best=-1, bestScore=0;
+  n.points.forEach(([b,t],i)=>{ const sc = words(b+" "+t).filter(x=>key.has(x)).length; if (sc>bestScore){bestScore=sc; best=i;} });
+  return best>=0 ? {text:n.points[best][1], pt:best} : {text:n.summary, pt:-1};
+}
+const foldRow = (D,n,today,open,item) => { const r = item ? linkReason(item,n) : null; return `<details class="row"${open?" open":""}>
+  <summary><span class="d">${fmt(n.date)}${pubTime(n)?`<small>${pubTime(n)}</small>`:""}</span><span class="h"><span class="top-line"><span class="outlet">${esc(n.outlet)}</span>${newTag(n)}</span><span class="t">${esc(n.title)}</span></span></summary>
+  <div class="body">${r?`<div class="link-why ${item.dir}"><span class="lw-h">${ARROW[item.dir]} Why it's linked to ${esc(item.name)}</span>${esc(r.text)}</div>`:""}<p class="sum">${esc(n.summary)}</p><div><p class="kp-h">Key points</p>${kpList(n,0,r?r.pt:-1)}</div><div class="foot"><div class="tags">${tagsFor(D,n)}</div>${readFor(n)}</div></div>
+</details>`; };
+
+function renderNews(D){
+  const today = todayOf(D);
+  const byId = Object.fromEntries(D.news.map(n=>[n.id,n]));
+  const sorted = D.news.slice().sort((a,b)=>ymd(b.date)-ymd(a.date));
+  const imp = state.impact!=null ? D.impact[state.impact] : state.pick;
+  $("filterbar").hidden = !imp; $("topWrap").hidden = !!imp;
+  $("cats").hidden = !!imp;
+
+  if (imp){
+    const items = sorted.filter(n=>imp.links.includes(n.id));
+    $("filterText").innerHTML = `<span class="tag ${imp.dir}">${ARROW[imp.dir]} ${esc(imp.name)}</span> ${items.length} linked ${items.length===1?"story":"stories"}`;
+    $("earlierH").textContent = "Stories behind this";
+    $("earlier").innerHTML = `<div class="card period" style="margin-top:0">${items.map(n=>foldRow(D,n,today,true,imp)).join("")}</div>`.replace('<details class="row" open>','<details class="row" open style="border-top:0">');
+    return;
+  }
+
+  // Top stories: the update agent picks the most pressing (D.top); otherwise the three newest
+  const topIds = (D.top && D.top.length ? D.top : sorted.slice(0,3).map(n=>n.id)).filter(id=>byId[id]).slice(0,5);
+  const [lead, ...rest] = topIds.map(id=>byId[id]);
+  const subCard = n => `<article class="card sub">
+      ${metaFor(n,today)}
+      <h4 class="ttl">${titleFor(n)}</h4>
+      <p class="sum">${esc(n.summary)}</p>
+      <div class="kp-box"><p class="kp-h">Key points</p>${kpList(n,3)}</div>
+      <div class="foot"><div class="tags">${tagsFor(D,n)}</div>${readFor(n)}</div>
+    </article>`;
+  const extra = rest.slice(2,4);
+  $("top").innerHTML = (lead ? `<article class="card lead">
+      ${metaFor(lead,today)}
+      <h4 class="ttl">${titleFor(lead)}</h4>
+      <p class="sum">${esc(lead.summary)}</p>
+      <div class="kp-box"><p class="kp-h">Key points</p>${kpList(lead)}</div>
+      <div class="foot"><div class="tags">${tagsFor(D,lead)}</div>${readFor(lead)}</div>
+    </article>` : "") +
+    (rest.length ? `<div class="pair">${rest.slice(0,2).map(subCard).join("")}</div>` : "") +
+    (extra.length ? `<div class="pair">${extra.map(subCard).join("")}</div>` : "");
+
+  // Earlier coverage, folded by period
+  $("earlierH").textContent = "Earlier coverage";
+  $("cats").innerHTML = ["All",...D.categories].map(c=>`<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="${c===state.cat}">${esc(c)}</button>`).join("");
+  const shown = new Set(topIds);
+  let older = sorted.filter(n=>!shown.has(n.id));
+  if (state.cat!=="All") older = older.filter(n=>n.cat===state.cat);
+  const periods = [];
+  const put = (key,label,n) => { let p = periods.find(x=>x.key===key); if(!p){p={key,label,items:[]};periods.push(p);} p.items.push(n); };
+  older.forEach(n=>{
+    const a = ago(n.date,today);
+    if (a<=7) put("wk","Past 7 days",n);
+    else if (a<=14) put("wk2","Last week",n);
+    else put("m"+n.date.slice(0,7), new Date(ymd(n.date)).toLocaleDateString("en-US",{month:"long",year:"numeric",timeZone:"UTC"}), n);
+  });
+  $("earlier").innerHTML = periods.map(p=>{
+    const r = `${fmt(p.items[p.items.length-1].date)}${p.items.length>1?" – "+fmt(p.items[0].date):""}`;
+    return `<details class="card period"><summary>${esc(p.label)}${p.items.some(isFresh)?newTag({isNew:true}):""}<span class="cnt">${p.items.length} ${p.items.length===1?"story":"stories"}</span><span class="rng">${r}</span></summary>${p.items.map(n=>foldRow(D,n,today,false)).join("")}</details>`;
+  }).join("") || `<div class="card"><p class="empty" style="border:0">No earlier stories in this topic.</p></div>`;
+}
+
+function renderImpact(D){
+  // groups stay folded until clicked; a selected item's group stays open; open state survives live refreshes
+  state.impOpen = state.impOpen || {up:true,flat:true,down:true};
+  if (state.impact!=null && D.impact[state.impact]) state.impOpen[D.impact[state.impact].dir] = true;
+  $("impact").innerHTML = ["up","flat","down"].map(dir=>{
+    const rows = D.impact.map((x,i)=>({x,i})).filter(o=>o.x.dir===dir);
+    if (!rows.length) return "";
+    return `<details class="group ${dir}" data-dir="${dir}"${state.impOpen[dir]?" open":""}><summary><span class="gh"><i aria-hidden="true">${ARROW[dir]}</i>${GROUP[dir]}<span class="n">${rows.length}</span></span><span class="gpv">${esc(rows.map(o=>o.x.name).join(" · "))}</span></summary>${
+      rows.map(({x,i})=>`<button type="button" class="imp" title="${esc(x.desc)}" data-imp="${i}" aria-pressed="${state.impact===i}"><b>${esc(x.name)}</b><span class="c">${x.links.length} →</span><span class="ds">${esc(x.desc)}</span></button>`).join("")
+    }</details>`;
+  }).join("");
+  $("impact").querySelectorAll(".group").forEach(g=>g.addEventListener("toggle",()=>{ state.impOpen[g.dataset.dir] = g.open; }));
+}
+
+// ---------- The Landscape (social buzz + fan pulse) ----------
+// Live copy lives in db doc tracker/buzz (field "buzz"); this embedded copy shows until it loads.
+let BUZZ = /*BUZZ*/{"archive":[{"addedAt":"2026-12-08T10:43:00-05:00","at":"2026-12-07","big":true,"hot":false,"kind":"quote","role":"MLB Commissioner","side":"league","src":"Forbes","team":"TOR","text":"The Blue Jays have always been a supporter of a salary cap.","url":"https://www.forbes.com/sites/peterchawaga/2026/12/07/mlb-commissioner-sends-blue-jays-update-immediately-after-lockout/","who":"Rob Manfred"},{"addedAt":"2026-12-07T15:30:00-05:00","at":"2026-12-06T14:22:00-05:00","big":true,"handle":"@JoeyVotto","hot":false,"kind":"post","platform":"X","role":"Former Reds star, NBC analyst","side":"player","team":"CIN","text":"To the fans who say they'll leave if games are canceled, you shouldn't call yourselves fans. Maybe casuals, but not fans.","url":"https://x.com/JoeyVotto/status/2129657860388687890","wasHot":true,"who":"Joey Votto"},{"addedAt":"2026-12-14T14:50:00-05:00","at":"2026-12-04T17:00-05:00","big":true,"handle":"@MLBPA","hot":false,"kind":"post","media":{"label":"Press conference","type":"video"},"platform":"X","role":"Players' union, official account","side":"union","text":"Interim Executive Director Bruce Meyer addressed the media following the owner initiated lockout. Watch the full press conference here:","url":"https://x.com/MLBPA/status/2128972724894679086","who":"MLBPA"},{"addedAt":"2026-12-15T08:03:00-05:00","at":"2026-12-04T09:52-05:00","big":true,"handle":"@BNightengale","hot":false,"kind":"post","platform":"X","role":"USA TODAY MLB columnist","side":"media","text":"Trump, as anticipated, says he could get involved in MLB lockout.","url":"https://x.com/BNightengale/status/2128864967969366503","wasHot":false,"who":"Bob Nightengale"},{"addedAt":"2026-12-07T15:30:00-05:00","at":"2026-12-03T10:00:00-05:00","big":true,"handle":"@MLBPA","hot":false,"kind":"post","platform":"X","role":"Players' union, official account","side":"union","text":"Owners want a salary cap so they don't look stupid in the country club(s).","url":"https://x.com/MLBPA/status/2128504626026565997","wasHot":true,"who":"MLBPA"},{"addedAt":"2026-12-15T08:03:00-05:00","at":"2026-12-02T16:33-05:00","big":true,"handle":"@EvanDrellich","hot":false,"kind":"post","platform":"X","role":"The Athletic senior writer","side":"media","text":"‘We’re being told lies’: On Day 1 of lockout, MLB players question league’s credibility","url":"https://x.com/EvanDrellich/status/2128241287740653993","wasHot":false,"who":"Evan Drellich"},{"addedAt":"2026-12-14T14:50:00-05:00","at":"2026-12-02T14:04-05:00","big":true,"handle":"@espn","hot":false,"kind":"post","platform":"X","role":"ESPN, official account","side":"media","text":"Hours after baseball owners started a lockout in support of their salary-cap proposal, the head of the players' association vowed the union will resist management's attempt to change the sport's economic system:","url":"https://x.com/espn/status/2128203686618738897","who":"ESPN"},{"addedAt":"2026-12-14T14:50:00-05:00","at":"2026-12-02T11:03-05:00","big":true,"handle":"@SNYtv","hot":false,"kind":"post","platform":"X","role":"Mets network, quoting Bruce Meyer","side":"media","text":"\"They're not doing it for competitive balance. They're not doing because of the fans. They're doing it because they're trying to line their pockets in the form of extra profits and increased franchise value. Which, by the way, is fine - that's what people do, that's what they're permi…","url":"https://x.com/SNYtv/status/2128158151023177821","wasHot":true,"who":"SNY"},{"addedAt":"2026-12-14T14:50:00-05:00","at":"2026-12-02T10:47-05:00","big":true,"handle":"@BNightengale","hot":false,"kind":"post","platform":"X","role":"USA Today MLB columnist","side":"media","text":"Bruce Meyer said that 35 of the recent free agent signings would not have been permissible under MLB's proposal with a salary cap.","url":"https://x.com/BNightengale/status/2128153998972919943","who":"Bob Nightengale"},{"addedAt":"2026-12-14T14:50:00-05:00","at":"2026-12-02T00:01-05:00","big":true,"handle":"@BNightengale","hot":false,"kind":"post","platform":"X","role":"USA Today MLB columnist","side":"media","text":"The clock has struck 12:01 a.m. Baseball's lockout is officially underway in what could be a long, cold winter.","url":"https://x.com/BNightengale/status/2127991436796948911","who":"Bob Nightengale"},{"addedAt":"2026-12-14T14:50:00-05:00","at":"2026-12-01T21:25-05:00","big":true,"handle":"@SportsCenter","hot":false,"kind":"post","platform":"X","role":"ESPN, quoting Rob Manfred","side":"media","text":"\"The single most important comment I can make is that it is our intention to make an agreement without disrupting the 2027 season.\" MLB Commissioner Rob Manfred on the impending lockout.","url":"https://x.com/SportsCenter/status/2127952305391550751","who":"SportsCenter"},{"addedAt":"2026-12-14T14:50:00-05:00","at":"2026-12-01T19:20-05:00","big":true,"handle":"@EvanDrellich","hot":false,"kind":"post","platform":"X","role":"The Athletic MLB reporter","side":"media","text":"The MLBPA responds: \"Tonight, MLB owners initiated a lockout, needlessly halting an industry that is currently thriving. The owners have been planning this lockout for years...\"","url":"https://x.com/EvanDrellich/status/2127920878575079790","who":"Evan Drellich"},{"addedAt":"2026-12-15T08:03:00-05:00","at":"2026-12-01T19:09-05:00","big":true,"handle":"@espn","hot":false,"kind":"post","platform":"X","role":"Sports network","side":"media","text":"Breaking: Major League Baseball plans to lock out players after the sport’s collective-bargaining agreement expires at 12:01 AM ET, ushering in a long-anticipated work stoppage expected to keep baseball dark for months, MLB commissioner Rob Manfred announced in a letter to fans.","url":"https://x.com/espn/status/2127918156265971890","wasHot":false,"who":"ESPN"},{"addedAt":"2026-12-14T14:50:00-05:00","at":"2026-12-01T19:04-05:00","big":true,"handle":"@MLB","hot":false,"kind":"post","media":{"label":"Commissioner's letter","type":"document"},"platform":"X","role":"MLB, official account","side":"league","text":"A letter from the Commissioner. Read it in full:","url":"https://x.com/MLB/status/2127916696916922541","wasHot":true,"who":"MLB"},{"addedAt":"2026-12-15T08:03:00-05:00","at":"2026-12-01T19:04-05:00","big":true,"handle":"@JeffPassan","hot":false,"kind":"post","platform":"X","role":"ESPN senior MLB insider","side":"media","text":"Major League Baseball plans to lock out players after the sport’s collective-bargaining agreement expires at 12:01 a.m. ET, ushering in a long-anticipated work stoppage expected to keep baseball dark for months, MLB commissioner Rob Manfred said in a letter to fans.","url":"https://x.com/JeffPassan/status/2127916685432954964","wasHot":false,"who":"Jeff Passan"},{"addedAt":"2026-12-14T14:50:00-05:00","at":"2026-12-01T10:48-05:00","big":true,"handle":"@JeffPassan","hot":false,"kind":"post","platform":"X","role":"ESPN senior MLB insider","side":"media","text":"The long winter is here. At midnight, baseball is shutting down. No more signings. No more trades. Potential lost games. A nightmare scenario for the game. Free at ESPN: The state of play hours before MLB locks out the players and goes into hibernation.","url":"https://x.com/JeffPassan/status/2127791915894763608","who":"Jeff Passan"}],"fans":{"blame":[{"c":"down","label":"Owners","pct":39},{"c":"flat","label":"Neither side","pct":33},{"c":"navy","label":"Players","pct":28}],"blameLabel":"Who fans blame for the dispute","chatter":"Fan posts this week keep counting lockout days and are mostly frustrated: some call for Manfred to go, others back the union's rejection of the 154-game plan, and many just want the sides back at the table.","read":"Fans like a cap in principle, but most don't want to lose games over it","src":"ESPN / Seton Hall Sports Poll of 1,597 U.S. adults, Nov. 13–17, taken before the lockout.","stats":[{"pct":59,"text":"say the dispute isn't worth missing the 2027 season"},{"pct":60,"text":"support a salary floor"},{"pct":64,"text":"believe a cap would guarantee competitive balance"}],"url":"https://www.espn.com/mlb/story/_/id/50643757/most-mlb-fans-oppose-losing-season-salary-cap-dispute"},"posts":[{"addedAt":"2026-12-14T14:50:00-05:00","at":"2026-12-10T12:57-05:00","big":true,"handle":"@JesseRogersESPN","hot":false,"kind":"post","platform":"X","role":"ESPN MLB reporter","side":"media","text":"The meeting between MLB and the MLBPA is over. In it, the union rejected the league's proposal for a new structure to the season, per sources. MLB wants to play 154 games with an expanded division series in the playoffs. The league proposal comes with a salary cap. The union has…","url":"https://x.com/JesseRogersESPN/status/2131085835839709549","wasHot":true,"who":"Jesse Rogers"},{"addedAt":"2026-12-14T14:50:00-05:00","at":"2026-12-10T13:00-05:00","big":true,"handle":"@JesseRogersESPN","hot":false,"kind":"post","platform":"X","role":"ESPN MLB reporter","side":"media","text":"The sides did make progress on non core economic issues pertaining to discipline and investigations. (Just a reminder, that 154 game offer comes without a paycut to current contracts etc.)","url":"https://x.com/JesseRogersESPN/status/2131086773283405861","who":"Jesse Rogers"},{"addedAt":"2026-12-14T14:50:00-05:00","at":"2026-12-10T13:18-05:00","big":true,"handle":"@JimBowdenGM","hot":false,"kind":"post","platform":"X","role":"MLB analyst, former GM","side":"media","text":"In Today's bargaining session the union rejected the 154 game proposal with a weekly day off that was made by MLB and there was some progress on Grievances, Disciplines and Investigation issues. A counter proposal was made by union on postseason pool with a huge ask. Nothing on…","url":"https://x.com/JimBowdenGM/status/2131091150849097915","who":"Jim Bowden"},{"addedAt":"2026-12-14T14:50:00-05:00","at":"2026-12-10T16:57-05:00","big":true,"handle":"@cactusleagueaz","hot":false,"kind":"post","media":{"label":"Letter to Commissioner Manfred","type":"document"},"platform":"X","role":"Arizona spring training league, official account","side":"league","text":"Cactus League CEO Bridget Binsbacher, AZ @GovernorHobbs and local leaders have written a letter to @MLB Commissioner Rob Manfred expressing concerns that the MLB lockout will impact the 2027 spring training season in Arizona. 🌵","url":"https://x.com/cactusleagueaz/status/2131146371600449603","who":"The Cactus League"},{"addedAt":"2026-12-14T14:50:00-05:00","at":"2026-12-08T17:23-05:00","big":true,"handle":"@BizballMaury","hot":false,"kind":"post","platform":"X","role":"Forbes baseball business writer","side":"media","text":"This is a very hard truth that others — myself included — have mentioned. The fans do not have a seat at the table. Manfred is employed by the owners. Meyer is employed by the players. That is their respective constituency. The only way fans get heard is with their wallets.","url":"https://x.com/BizballMaury/status/2130427957785268661","who":"Maury Brown"},{"addedAt":"2026-12-14T14:50:00-05:00","at":"2026-12-13","big":false,"hot":false,"kind":"quote","role":"Dodgers star","side":"player","src":"Dodger Blue","team":"LAD","text":"That's above my pay grade.","url":"https://dodgerblue.com/mookie-betts-praying-that-mlb-lockout-doesnt-affect-2027-season/2026/12/13/","who":"Mookie Betts"},{"addedAt":"2026-12-14T15:05:00-05:00","at":"2026-12-12T20:08-05:00","big":false,"handle":"@mark_michalski","hot":false,"kind":"post","platform":"X","role":"Fan","side":"fan","text":"Day 11 of the MLB Lockout! Fire Rob Manfred! 2 Lockouts in 5 years is grounds for dismissal! Manfred is not a leader he is a puppet for the owners! Get back to the bargaining table in good faith and get a new CBA done so you don't alienate anymore fans! Thank you! #MLBLockout","url":"https://x.com/mark_michalski/status/2131919034581147955","who":"Mark Michalski"},{"addedAt":"2026-12-14T15:05:00-05:00","at":"2026-12-10T16:43-05:00","big":false,"handle":"@rationalyankee","hot":false,"kind":"post","platform":"X","role":"Yankees fan account","side":"fan","team":"NYY","text":"If you don’t understand why the players turned down the shortened season, you’re not paying attention to the entire point of this lockout: The owners want to maximize their franchise values. A salary cap helps accomplish that. If the players agree to a 154-game season,…","url":"https://x.com/rationalyankee/status/2131142813354017163","who":"Rational Yankees Fan"},{"addedAt":"2026-12-14T15:05:00-05:00","at":"2026-12-10T14:13-05:00","big":false,"handle":"@KodyDuncanPGH","hot":false,"kind":"post","platform":"X","role":"Pirates fan","side":"fan","team":"PIT","text":"This what the next 3-6 months will look like when the players union and owners meet: - MLB offers a good proposal - MLBPA denys a good proposal This will be a long lockout because of greed.","url":"https://x.com/KodyDuncanPGH/status/2131105091721548048","who":"Kody Duncan"},{"addedAt":"2026-12-14T15:05:00-05:00","at":"2026-12-09T10:07-05:00","big":false,"handle":"@VandyonTigers","hot":false,"kind":"post","platform":"X","role":"Tigers fan","side":"fan","team":"DET","text":"Somebody better check the seismograph at MLB headquarters. The ground is already shaking underneath the owners, and we’re barely a week into this lockout. Competitive balance? That argument is getting knocked out of the ballpark. Revenue sharing? How about holding ownership…","url":"https://x.com/VandyonTigers/status/2130680642530631898","who":"John VanderWal"},{"addedAt":"2026-12-14T14:58:00-05:00","at":"2026-12-10T15:35-05:00","big":true,"handle":"@EvanDrellich","hot":false,"kind":"post","platform":"X","role":"The Athletic senior writer","side":"media","text":"News: A dozen House Democrats today sent a letter to Rob Manfred asking for answers about MLB's lockout by Dec. 23 — including a request for detailed financial information about how well teams are doing. Rep. Dave Min of California in an interview with @TheAthletic called the…","url":"https://x.com/EvanDrellich/status/2131125741635183007","wasHot":false,"who":"Evan Drellich"},{"addedAt":"2026-12-14T14:58:00-05:00","at":"2026-12-13T17:26-05:00","big":false,"handle":"@DanClarkSports","hot":false,"kind":"post","platform":"X","role":"Sports journalist","side":"media","text":"MLB's latest proposal... Salary Floor: $180.2M • 12 teams must increase payroll • $636M increase in player wages Salary Cap: $258.2M • 8 teams must decrease payroll • $528M decrease in player wages NET RESULT: ⬆️ $108M increase","url":"https://x.com/DanClarkSports/status/2132240702486827253","wasHot":false,"who":"Dan Clark"},{"addedAt":"2026-12-14T18:06:00-05:00","at":"2026-12-12T12:10-05:00","big":true,"handle":"@NYDailyNews","hot":false,"kind":"post","platform":"X","role":"New York newspaper","side":"media","text":"Bill Madden: MLB players need to alter their strategy and start talking cap","url":"https://x.com/NYDailyNews/status/2131798785344889217","wasHot":false,"who":"New York Daily News"},{"addedAt":"2026-12-14T18:06:00-05:00","at":"2026-12-14T08:50-05:00","big":false,"handle":"@JustBB_Media","hot":false,"kind":"post","platform":"X","role":"Baseball news outlet","side":"media","text":"While Rob Manfred wants you to believe MLB has a Los Angeles Dodgers problem, it really has a bottom-of-the-league spending problem. Our @PeterAppel23 explains his five-step plan to end the lockout:","url":"https://x.com/JustBB_Media/status/2132473274009276831","wasHot":false,"who":"Just Baseball"}],"updated":"2026-12-15T08:03:00-05:00"}/*END BUZZ*/;
+const SIDES = {league:"League", union:"Union", player:"Players", fan:"Fans", media:"Media"};
+const SIDE1 = {league:"League", union:"Union", player:"Player", fan:"Fan", media:"Media"};
+const SIDEC = {league:"#BF0D3E", union:"#1d4ed8", player:"#0f7a47", fan:"#b45309", media:"#8a94a6"};
+const TEAMS = {ARI:"#A71930",ATH:"#003831",ATL:"#CE1141",BAL:"#DF4601",BOS:"#BD3039",CHC:"#0E3386",CWS:"#27251F",CIN:"#C6011F",CLE:"#00385D",COL:"#33006F",DET:"#0C2340",HOU:"#EB6E1F",KC:"#004687",LAA:"#BA0021",LAD:"#005A9C",MIA:"#00A3E0",MIL:"#12284B",MIN:"#002B5C",NYM:"#002D72",NYY:"#0C2340",PHI:"#E81828",PIT:"#27251F",SD:"#2F241D",SF:"#FD5A1E",SEA:"#005C5C",STL:"#C41E3A",TB:"#092C5C",TEX:"#003278",TOR:"#134A8E",WSH:"#AB0003"};
+// Known accounts get their mark; anyone else gets initials in their team's colour, or a generic avatar.
+const ACCTS = {"@mlb":{img:"mlb.png"}, "@mlbpa":{word:"MLBPA", bg:"#0b3a8c"}, "@espn":{word:"ESPN", bg:"#d00"}, "@sportscenter":{word:"ESPN", bg:"#d00"},
+  "@mlbnetwork":{word:"MLBN", bg:"#041E42"}, "@cbssports":{word:"CBS", bg:"#0a3d91"}, "@nbcsports":{word:"NBC", bg:"#111"}, "@ap":{word:"AP", bg:"#e21f26"}, "@forbes":{word:"Forbes", bg:"#111"}};
+const OUTLETBADGE = [[/espn/i,"ESPN","#d00"],[/mlb\.com|mlb network/i,"MLB","#041E42"],[/new york post/i,"NYP","#c00"],[/cbs/i,"CBS","#0a3d91"],[/nbc/i,"NBC","#111"]];
+const ICON = {
+  x:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
+  ig:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM17.3 5.4a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z"/></svg>',
+  th:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.2 22c-5.6 0-9-3.6-9-10s3.4-10 9-10c4.3 0 7.4 2.2 8.6 6.1l-2.1.6C17.8 5.8 15.5 4.1 12.2 4.1c-4.3 0-6.8 2.9-6.8 7.9s2.5 7.9 6.8 7.9c3.4 0 5.6-1.7 5.6-4.2 0-1.5-.8-2.6-2.2-3.1-.4 3-2.3 4.6-5 4.6-2.4 0-4.1-1.4-4.1-3.4 0-2.3 2-3.7 5.2-3.7.6 0 1.2 0 1.8.1-.3-1.4-1.2-2.1-2.8-2.1-1.1 0-2 .4-2.6 1.1L7.5 8.1c1-1.1 2.5-1.8 4.3-1.8 2.9 0 4.6 1.8 4.9 4.8 2.4.8 3.8 2.6 3.8 5 0 3.6-3.3 5.9-8.3 5.9zm-.7-9c-1.9 0-3.1.6-3.1 1.6 0 .8.8 1.4 2.1 1.4 1.7 0 2.7-1 2.9-2.8-.6-.1-1.2-.2-1.9-.2z"/></svg>',
+  tt:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 2h-3.4v13.4a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9.2a6.3 6.3 0 1 0 5.4 6.2V8.6a8 8 0 0 0 4.4 1.3V6.5a4.5 4.5 0 0 1-4.4-4.5z"/></svg>',
+  trend:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.3 9.2 11l4 4L19.6 8.6 17 6h7v7l-2.6-2.6-8.2 8.2-4-4L4.7 19z"/></svg>',
+  q:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18v-6.5C4 7.8 6.1 5.4 9.6 5l.6 1.9C8 7.6 7.1 9 7 11h3v7H4zm10 0v-6.5c0-3.7 2.1-6.1 5.6-6.5l.6 1.9c-2.2.7-3.1 2.1-3.2 4.1h3v7h-6z"/></svg>',
+  person:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.5-8 5.6V21h16v-1.4c0-3.1-3.6-5.6-8-5.6z"/></svg>',
+  video:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
+  photo:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1 12h14l-4.5-6-3.5 4.5-2.5-3z"/></svg>',
+  document:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6V2zm8 1.5V8h4.5L14 3.5zM8.5 12h9v1.5h-9V12zm0 3.5h9V17h-9v-1.5z"/></svg>'
+};
+const PLAT = {X:["x","X"], Twitter:["x","X"], Instagram:["ig","Instagram"], Threads:["th","Threads"], TikTok:["tt","TikTok"]};
+const safeUrl = u => /^https:\/\//.test(u||"") ? u : "";
+const initials = s => String(s||"?").replace(/^@/,"").split(/\s+/).filter(Boolean).map(w=>w[0]).join("").slice(0,2).toUpperCase();
+function avatar(p){
+  const a = ACCTS[String(p.handle||"").toLowerCase()];
+  const team = TEAMS[p.team] ? p.team : null;
+  let av;
+  if (a && a.img) av = `<span class="av logo"><img src="${esc(a.img)}" alt=""></span>`;
+  else if (a) av = `<span class="av word" style="background:${a.bg}">${esc(a.word)}</span>`;
+  else if (p.side==="fan" && !team) av = `<span class="av" style="background:${SIDEC.fan}">${ICON.person}</span>`;
+  else av = `<span class="av" style="background:${team?TEAMS[team]:(SIDEC[p.side]||"#525d70")}">${esc(initials(p.who))}</span>`;
+  let badge = "";
+  if (!a && team) badge = `<span class="tb" style="background:${TEAMS[team]}">${esc(team)}</span>`;
+  else if (!a){ const ob = OUTLETBADGE.find(o=>o[0].test(p.role||"")); if (ob) badge = `<span class="tb" style="background:${ob[2]}">${ob[1]}</span>`; }
+  return `<span class="avw" aria-hidden="true">${av}${badge}</span>`;
+}
+const whenOf = (iso,today) => { if (/^\d{4}-\d{2}-\d{2}$/.test(iso||"")) return rel(iso,today);
+  const t = Date.parse(iso); if (isNaN(t)) return "";
+  const day = new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York"}).format(new Date(t));
+  return rel(day,today) + " · " + new Date(t).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",timeZone:"America/New_York"}) + " ET"; };
+const bz = {i:0, n:0, playing:true, timer:null, hold:false, side:"all"};
+const reduceMotion = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+function cardOf(p, today){
+  const side = SIDES[p.side] ? p.side : "media", url = safeUrl(p.url), isQ = p.kind==="quote";
+  const pf = isQ ? ["q","Quote"] : (PLAT[p.platform] || ["x", p.platform||"Post"]);
+  const media = p.media && !isQ ? `<a class="md ${p.media.type==="document"?"document":""}" href="${esc(url)}" target="_blank" rel="noopener"><span class="ic">${ICON[p.media.type]||ICON.photo}</span><span>${esc(p.media.label||"Media")} · open on ${esc(pf[1])}</span></a>` : "";
+  const link = url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${isQ ? `Read on ${esc(p.src||"source")}` : `View on ${esc(pf[1])}`} &#8599;</a>` : "";
+  return `<article class="pc${isQ?" quote":""}${p.hot?" trend":""}" role="group" aria-roledescription="slide">
+    ${p.hot ? `<span class="hot">${ICON.trend}TRENDING</span>` : ""}
+    <div class="top">${avatar(p)}<div class="idn"><div class="nm">${esc(p.who)}</div><div class="hd">${esc(p.handle || p.role || "")}</div></div><span class="pf ${pf[0]}" title="${esc(pf[1])}">${ICON[pf[0]]||""}</span></div>
+    <span class="side s-${side}"><i></i>${SIDE1[side]}${p.handle && p.role ? ` · <span style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted)">${esc(p.role)}</span>` : ""}</span>
+    <p class="tx">${p.reply ? `<span class="re">Replying to ${esc(p.reply)}</span><br>` : ""}${esc(p.text)}</p>
+    ${isQ ? `<div class="att">— <b>${esc(p.who)}</b>, ${esc(p.role||"")}</div>` : ""}
+    ${media}
+    <div class="ft"><span>${esc(whenOf(p.at,today))}${isQ && p.src ? ` · via ${esc(p.src)}` : ""}</span>${link}</div>
+  </article>`;
+}
+// ET calendar day of a post (date-only or full timestamp), as UTC ms like todayOf()
+const postDay = at => { if (/^\d{4}-\d{2}-\d{2}$/.test(at||"")) return ymd(at); const t = Date.parse(at); return isNaN(t) ? null : ymd(new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York"}).format(new Date(t))); };
+// Big posts (official league/union accounts, media, anything that trended) are kept in Past highlights once they age out
+const isBig = p => !!(p.big || p.hot || p.wasHot || ["league","union","media"].includes(p.side));
+const BZ_DAYS = 7, BZ_MAX = 25;
+function archiveRow(p, today){
+  const side = SIDES[p.side] ? p.side : "media", url = safeUrl(p.url), isQ = p.kind==="quote";
+  const pf = isQ ? "Quote" : ((PLAT[p.platform]||[,p.platform||"Post"])[1]);
+  const d = postDay(p.at);
+  return `<li class="ar"><span class="ad">${d!=null ? esc(fmt(new Date(d).toISOString().slice(0,10))) : ""}</span>
+    <div class="ab"><div class="aw"><i style="background:${SIDEC[side]}"></i><b>${esc(p.who)}</b><span>${esc(p.handle || p.role || "")}</span>${p.wasHot||p.hot?`<em>Trended</em>`:""}</div>
+    <p>${esc(p.text)}</p></div>
+    ${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${isQ ? esc(p.src||"Source") : esc(pf)} &#8599;</a>` : ""}</li>`;
+}
+function renderBuzz(D){
+  const B = BUZZ || {posts:[]}, today = todayOf(D);
+  // Posts cycle out of the carousel 7 days after they were posted; the big ones move to Past highlights
+  const fresh = [], aged = [];
+  (B.posts||[]).forEach(p=>{ const d = postDay(p.at); (d!=null && (today-d)/DAY > BZ_DAYS ? aged : fresh).push(p); });
+  const seen = new Set(), arch = [];
+  [...(B.archive||[]), ...aged.filter(isBig)].forEach(p=>{ const k = p.url || (p.who+"|"+p.text); if (!seen.has(k) && !fresh.some(f=>(f.url||(f.who+"|"+f.text))===k)){ seen.add(k); arch.push(p); } });
+  arch.sort((a,b)=>(postDay(b.at)||0)-(postDay(a.at)||0));
+  const archive = arch.slice(0,40);
+  $("bzArch").hidden = !archive.length;
+  $("bzArchN").textContent = archive.length;
+  $("bzArchList").innerHTML = archive.map(p=>archiveRow(p,today)).join("");
+  if (!archive.length) { $("bzArchPanel").hidden = true; $("bzArch").setAttribute("aria-expanded","false"); }
+  // Cap at 25: past that, the oldest fan posts (not trending) make room for league, union, media and player posts
+  const tStamp = p => Date.parse(p.at) || (postDay(p.at)||0);
+  const fans = fresh.filter(p=>p.side==="fan" && !p.hot).sort((a,b)=>tStamp(a)-tStamp(b));
+  while (fresh.length > BZ_MAX && fans.length) fresh.splice(fresh.indexOf(fans.shift()), 1);
+  // Trending posts lead, then newest first
+  const all = [...fresh].sort((a,b)=>(!!b.hot - !!a.hot) || ((Date.parse(b.at)||0)-(Date.parse(a.at)||0))).slice(0,BZ_MAX);
+  const counts = {}; all.forEach(p=>{ const s = SIDES[p.side]?p.side:"media"; counts[s]=(counts[s]||0)+1; });
+  if (bz.side!=="all" && !counts[bz.side]) bz.side = "all";
+  $("bzChips").innerHTML = [["all","All",all.length], ...Object.keys(SIDES).filter(s=>counts[s]).map(s=>[s,SIDES[s],counts[s]])]
+    .map(([k,l,n])=>`<button type="button" class="lchip" data-side="${k}" aria-pressed="${bz.side===k}">${k!=="all"?`<i style="background:${SIDEC[k]}"></i>`:""}${l} <span class="n">${n}</span></button>`).join("");
+  const posts = bz.side==="all" ? all : all.filter(p=>(SIDES[p.side]?p.side:"media")===bz.side);
+  bz.n = posts.length; bz.i = 0;
+  $("bzTrack").innerHTML = posts.length ? posts.map(p=>cardOf(p,today)).join("") : `<p class="bzempty">No new posts in the last ${BZ_DAYS} days.${archive.length ? " See Past highlights for earlier ones." : ""}</p>`;
+  $("bzTrack").scrollLeft = 0;
+
+  const F = B.fans;
+  $("fans").innerHTML = !F ? `<h4>Fan pulse</h4><p class="fsrc">No fan polling yet.</p>` : `<h4>Fan pulse</h4>
+    <div class="c1"><p class="rd">${esc(F.read)}</p>
+    ${F.blame ? `<div><div class="lb">${esc(F.blameLabel||"")}</div>
+      <div class="fbar" role="img" aria-label="${esc(F.blame.map(b=>b.label+" "+b.pct+"%").join(", "))}">${F.blame.map(b=>`<span class="${esc(b.c)}" style="width:${+b.pct||0}%"></span>`).join("")}</div>
+      <div class="lg">${F.blame.map(b=>`<span><i class="${esc(b.c)}"></i>${esc(b.label)} <b>${+b.pct}%</b></span>`).join("")}</div></div>` : ""}</div>
+    ${F.stats ? `<ul class="fstats">${F.stats.map(s=>`<li><b>${+s.pct}%</b><span>${esc(s.text)}</span></li>`).join("")}</ul>` : ""}
+    ${F.chatter ? `<p class="chat"><b>On social:</b> ${esc(F.chatter)}</p>` : ""}
+    <p class="fsrc">${esc(F.src||"")}${safeUrl(F.url)?` <a href="${esc(F.url)}" target="_blank" rel="noopener">Read the poll</a>`:""}</p>`;
+  bzTick();
+}
+function bzStep(){ const t=$("bzTrack"), c=t.firstElementChild; return c ? c.getBoundingClientRect().width + 14 : t.clientWidth; }
+function bzGo(dir){
+  const t = $("bzTrack"); if (!bz.n) return;
+  const max = t.scrollWidth - t.clientWidth - 2;
+  const left = dir>0 && t.scrollLeft >= max ? 0 : dir<0 && t.scrollLeft <= 2 ? max : t.scrollLeft + dir*bzStep();
+  t.scrollTo({left, behavior: reduceMotion ? "auto" : "smooth"});
+}
+// Auto-advance every 6 s. Any touch (drag, swipe, wheel, arrows, keys, filters) pauses it;
+// it resumes, with a fresh countdown, once the carousel has been left alone for 4 s.
+function bzTick(){
+  clearInterval(bz.timer); const pr = $("bzProg");
+  pr.classList.remove("run"); void pr.offsetWidth;
+  pr.classList.toggle("held", bz.hold);
+  if (!bz.playing || bz.hold || reduceMotion || bz.n < 2) return;
+  pr.classList.add("run");
+  bz.timer = setInterval(()=>{ if (!document.hidden){ bzGo(1); pr.classList.remove("run"); void pr.offsetWidth; pr.classList.add("run"); } }, 9000);
+}
+function bzTouch(){
+  bz.hold = true; bzTick();
+  clearTimeout(bz.resume);
+  bz.resume = setTimeout(()=>{ if (!bz.drag){ bz.hold = false; bzTick(); } else bzTouch(); }, 4000);
+}
+function bzSetPlay(on){ bz.playing = on; $("bzPlay").innerHTML = on ? "&#10074;&#10074;" : "&#9654;"; $("bzPlay").setAttribute("aria-label", on ? "Pause rotation" : "Resume rotation"); bzTick(); }
+$("bzPrev").addEventListener("click", ()=>{ bzTouch(); bzGo(-1); });
+$("bzNext").addEventListener("click", ()=>{ bzTouch(); bzGo(1); });
+$("bzPlay").addEventListener("click", ()=>bzSetPlay(!bz.playing));
+$("bzArch").addEventListener("click", ()=>{ const open = $("bzArchPanel").hidden; $("bzArchPanel").hidden = !open; $("bzArch").setAttribute("aria-expanded", open ? "true" : "false"); });
+$("bzChips").addEventListener("click", e=>{ const b = e.target.closest("[data-side]"); if (b){ bz.side = b.dataset.side; renderBuzz(DATA); bzTouch(); } });
+const bzT = $("bzTrack");
+bzT.addEventListener("keydown", e=>{ if (e.key==="ArrowRight"){ e.preventDefault(); bzTouch(); bzGo(1); } if (e.key==="ArrowLeft"){ e.preventDefault(); bzTouch(); bzGo(-1); } });
+bzT.addEventListener("wheel", e=>{ if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) bzTouch(); }, {passive:true});
+bzT.addEventListener("touchstart", bzTouch, {passive:true});
+bzT.addEventListener("touchmove", bzTouch, {passive:true});
+// Drag to browse with a mouse (touch screens swipe natively); the carousel stays wherever it is let go
+let dragX = 0, dragL = 0, moved = false;
+bzT.addEventListener("pointerdown", e=>{
+  if (e.pointerType !== "mouse" || e.button !== 0) return;
+  bz.drag = true; moved = false; dragX = e.clientX; dragL = bzT.scrollLeft; bzTouch();
+});
+window.addEventListener("pointermove", e=>{
+  if (!bz.drag) return;
+  const dx = e.clientX - dragX;
+  if (!moved && Math.abs(dx) > 5){ moved = true; bzT.classList.add("drag"); }
+  if (moved){ bzT.scrollLeft = dragL - dx; bzTouch(); }
+});
+window.addEventListener("pointerup", ()=>{
+  if (!bz.drag) return; bz.drag = false;
+  if (!moved) return;
+  bzT.classList.remove("drag");   // stays exactly where it was let go
+  bzTouch();
+});
+// A drag must not also open the link under the pointer
+bzT.addEventListener("click", e=>{ if (moved){ e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+bzT.addEventListener("dragstart", e=>e.preventDefault());
+if (reduceMotion) bz.playing = false;
+
+function renderAll(){ renderTop(DATA); renderNews(DATA); renderImpact(DATA); $("landWrap").hidden = state.impact!=null || state.pick!=null; }
+document.addEventListener("click", e=>{
+  const c = e.target.closest("[data-cat]"), m = e.target.closest("[data-imp]"), pk = e.target.closest("[data-pick]");
+  if (c){ state.cat=c.dataset.cat; renderAll(); }
+  else if (m){ const i=+m.dataset.imp; state.pick=null; state.impact = state.impact===i?null:i; renderAll(); $("news").scrollIntoView({behavior:"smooth",block:"start"}); }
+  else if (pk){ state.impact=null; state.pick=PICKS[+pk.dataset.pick]; renderAll(); $("news").scrollIntoView({behavior:"smooth",block:"start"}); }
+});
+// Industry Impact starts hidden on every load; the button pops it out on the right, Hide tucks it away.
+function setPanel(show){
+  document.querySelector(".grid").classList.toggle("wide", !show);
+  $("showPanel").hidden = show;
+  $("showPanel").setAttribute("aria-expanded", show ? "true" : "false");
+}
+$("hidePanel").addEventListener("click", ()=>setPanel(false));
+$("showPanel").addEventListener("click", ()=>setPanel(true));
+$("clearFilter").addEventListener("click",()=>{ state.impact=null; state.pick=null; renderAll(); });
+renderAll();
+renderMeter(DATA);
+renderBuzz(DATA);
+
+// ---------- Live data: the update agent writes the whole tracker state to db doc tracker/state ----------
+// The embedded DATA above is the last snapshot baked into the page, shown until (or if ever) the store can't be reached.
+(async ()=>{
+  let db = null;
+  try { db = await claude.use("db"); } catch(e){}
+  if (!db){
+    // Public copy (Netlify): load the latest state.json / buzz.json published next to this page
+    const get = f => fetch(f + "?t=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.json() : null).catch(() => null);
+    const [s, b] = await Promise.all([get("state.json"), get("buzz.json")]);
+    if (s && Array.isArray(s.news) && Array.isArray(s.index)) {
+      DATA = s;
+      if (state.impact!=null && !DATA.impact[state.impact]) state.impact = null;
+      renderAll(); renderMeter(DATA);
+    }
+    if (b && Array.isArray(b.posts)) { BUZZ = b; renderBuzz(DATA); }
+    return;
+  }
+  const timer = setTimeout(()=>{ $("updated").textContent += " (live data not reachable yet)"; }, 10000);
+  db.doc("tracker/state").onSnapshot(snap=>{
+    if (!snap.metadata.fromCache) clearTimeout(timer);
+    const s = snap.exists ? snap.data().state : null;
+    if (!s || !Array.isArray(s.news) || !Array.isArray(s.index)) return;
+    DATA = JSON.parse(JSON.stringify(s));
+    if (state.impact!=null && !DATA.impact[state.impact]) state.impact = null;
+    renderAll(); renderMeter(DATA);
+  }, ()=>clearTimeout(timer));
+  // The Landscape keeps its own doc so the buzz can refresh without rewriting the whole tracker
+  db.doc("tracker/buzz").onSnapshot(snap=>{
+    const b = snap.exists ? snap.data().buzz : null;
+    if (!b || !Array.isArray(b.posts)) return;
+    BUZZ = JSON.parse(JSON.stringify(b)); renderBuzz(DATA);
+  }, ()=>{});
+})();
+</script>
+</html>
