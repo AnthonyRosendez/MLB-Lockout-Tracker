@@ -979,7 +979,10 @@ renderBuzz(DATA);
   try { db = await claude.use("db"); } catch(e){}
   if (!db){
     // Public copy (Netlify): load the latest state.json / buzz.json published next to this page
-    const get = f => fetch(f + "?t=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.json() : null).catch(() => null);
+    // Latest data comes straight from the GitHub repo, so updates don't need a Netlify deploy; falls back to the copy deployed with this page
+    const RAW = "https://raw.githubusercontent.com/AnthonyRosendez/MLB-Lockout-Tracker/main/";
+    const fetchJson = u => fetch(u + "?t=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.json() : null).catch(() => null);
+    const get = async f => (await fetchJson(RAW + f)) || (await fetchJson(f));
     const [s, b] = await Promise.all([get("state.json"), get("buzz.json")]);
     if (s && Array.isArray(s.news) && Array.isArray(s.index)) {
       DATA = s;
