@@ -10,4 +10,4 @@ The two Claude cloud scheduled tasks that keep the MLB Lockout Tracker page up t
 - **updates** writes the tracker document (`tracker/state`): news, top stories, industry impact, Deal Outlook Index, history and headline.
 - **Landscape** writes the Landscape section (`tracker/buzz`): social posts and quotes carousel, past highlights and fan pulse. It reads `tracker/state` but never writes it.
 
-Exported from Claude on 2026-12-15.
+Exported from Claude on 2026-12-15. 
