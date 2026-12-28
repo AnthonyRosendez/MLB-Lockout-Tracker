@@ -28,7 +28,8 @@ a{color:inherit}
 :focus-visible{outline:2px solid var(--navy);outline-offset:2px;border-radius:4px}
 button{font:inherit;color:inherit;cursor:pointer}
 .pad{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1240px;margin:0 auto}
+.wrap{max-width:1360px;margin:0 auto}
+@media (min-width:1200px){.pad{padding-left:28px;padding-right:28px}}
 .eyebrow{font-size:11.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
 
 /* ---------- bar ---------- */
@@ -266,12 +267,32 @@ details>summary::-webkit-details-marker{display:none}
 .pf.x{background:#000} .pf.ig{background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fd5949 45%,#d6249f 60%,#285AEB 90%)} .pf.th{background:#000} .pf.tt{background:#000} .pf.q{background:var(--tint);border:1px solid var(--line)} .pf.q svg{fill:var(--red)}
 .side{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 .side i{width:7px;height:7px;border-radius:50%;background:currentColor}
+/* Label and role wrap as one line of text; the dot stays level with the first line */
+.side{align-items:flex-start;line-height:1.4}
+.side i{flex:none;margin-top:calc(.7em - 3.5px)}
+.side .sr2{text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted)}
 .s-league{color:#BF0D3E} .s-union{color:#1d4ed8} .s-player{color:#0f7a47} .s-fan{color:#b45309} .s-media{color:#525d70}
 .tx{margin:0;font-size:15.5px;line-height:1.5;color:var(--fg)}
 .tx .re{color:#1d6fd8}
 .pc.quote{background:linear-gradient(160deg,#fff 0%,#fff 55%,#fdf1f4 100%)}
 .pc.quote .tx{font-family:var(--serif);font-size:19px;line-height:1.35;font-weight:600}
-.att{font-size:13px;color:var(--fg-2)} .att b{color:var(--fg)}
+.att{font-size:13px;line-height:1.45;color:var(--fg-2)}
+.att .an{font-weight:600;color:var(--fg)}
+.att i{font-style:italic}
+/* Carousel arrows sit on the left and right edges of the posts */
+.tw{position:relative}
+.sarr{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:40px;height:40px;border-radius:50%;border:1px solid var(--line-2);background:#fff;color:var(--navy);font:600 22px/1 var(--sans);display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px -4px rgba(17,26,44,.32);transition:border-color .15s,transform .15s}
+.sarr:hover{border-color:var(--navy);transform:translateY(-50%) scale(1.06)}
+.sarr:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.sarr.l{left:-16px} .sarr.r{right:-16px}
+@media (max-width:720px){.sarr{width:34px;height:34px;font-size:19px}.sarr.l{left:-8px}.sarr.r{right:-8px}}
+/* "On social today": the short daily summary at the top of the Landscape */
+.lsum{display:flex;gap:12px;align-items:flex-start;background:var(--tint);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:0 0 14px}
+.lsi{flex:none;width:32px;height:32px;border-radius:50%;background:var(--navy);display:grid;place-items:center;margin-top:1px}
+.lsi svg{width:16px;height:16px;fill:#fff}
+.lsk{margin:0 0 3px;font:700 11px/1.3 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--navy)}
+.lsk span{font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted)}
+.lst{margin:0;font-size:14.5px;line-height:1.5;color:var(--fg)}
 .md{position:relative;height:118px;border-radius:10px;overflow:hidden;display:flex;align-items:flex-end;padding:10px 12px;color:#fff;font-size:12px;font-weight:600;text-decoration:none;background:linear-gradient(135deg,#0a2b5e,#BF0D3E)}
 .md::before{content:"";position:absolute;inset:0;background:radial-gradient(rgba(255,255,255,.12) 1px,transparent 1.4px) 0 0/12px 12px}
 .md .ic{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;border:1px solid rgba(255,255,255,.4)}
@@ -279,13 +300,63 @@ details>summary::-webkit-details-marker{display:none}
 .md.document{background:linear-gradient(135deg,#f5f6f8,#e4e8ee);color:var(--fg-2)} .md.document::before{background:repeating-linear-gradient(#0000 0 14px,rgba(4,30,66,.08) 14px 15px);inset:18px 26px 34px} .md.document .ic{background:#fff;border-color:var(--line-2)} .md.document .ic svg{fill:var(--navy)}
 .md span{position:relative}
 .bzempty{margin:6px 2px;font-size:14px;color:var(--muted)}
-.arch-bar{display:flex;justify-content:flex-end;margin-top:4px}
-.arch-btn{border:1px solid #aeb8c7;background:#fff;color:var(--navy);border-radius:999px;padding:5px 12px;font:600 12.5px/1 var(--sans);cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:30px}
-.arch-btn::after{content:"";width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
-.arch-btn[aria-expanded="true"]::after{transform:rotate(-135deg) translateY(-1px)}
-.arch-btn:hover{border-color:var(--navy)} .arch-btn .n{opacity:.6;font-weight:500}
-.arch{margin-top:10px;border:1px solid var(--line);border-radius:12px;background:var(--tint);max-height:360px;overflow:auto}
-.arch-h{margin:0;padding:10px 14px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line)}
+.arch-bar{margin-top:10px}
+.arch-btn{width:100%;border:1px solid var(--line-2);background:#fff;color:var(--navy);border-radius:12px;padding:12px 16px;font:inherit;cursor:pointer;display:flex;align-items:center;gap:12px;text-align:left;transition:border-color .15s,background .15s}
+.arch-btn:hover{border-color:var(--navy);background:#f7f9fc}
+.arch-btn:focus-visible{outline:2px solid var(--navy);outline-offset:3px}
+.arch-btn .ai{flex:none;width:34px;height:34px;border-radius:50%;background:var(--red);display:grid;place-items:center}
+.arch-btn .ai svg{width:16px;height:16px;fill:#fff}
+.arch-btn .at{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.arch-btn .at b{font:700 14.5px/1.2 var(--sans)}
+.arch-btn .at small{font-size:12.5px;color:var(--muted)}
+.arch-btn .n{flex:none;font:700 12px/1 var(--sans);background:var(--tint);border:1px solid var(--line);color:var(--navy);border-radius:999px;padding:5px 10px}
+.arch-btn .cv{flex:none;width:8px;height:8px;border-right:2px solid var(--navy);border-bottom:2px solid var(--navy);transform:rotate(45deg) translateY(-3px);transition:transform .2s}
+.arch-btn[aria-expanded="true"] .cv{transform:rotate(-135deg) translateY(-1px)}
+.arch{margin-top:10px;border:1px solid var(--line);border-radius:14px;background:var(--tint);padding:14px}
+.arch-h{margin:0 0 10px;font-size:12.5px;color:var(--muted)}
+.actl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:12px}
+.aseg{display:inline-flex;border:1px solid #aeb8c7;border-radius:999px;overflow:hidden;background:#fff}
+.aseg button{border:0;background:none;padding:6px 13px;font:600 12.5px/1 var(--sans);color:var(--fg-2);cursor:pointer;min-height:32px}
+.aseg button[aria-pressed="true"]{background:var(--navy);color:#fff}
+.asel{border:1px solid #aeb8c7;border-radius:999px;padding:6px 10px;font:600 12.5px var(--sans);color:var(--navy);background:#fff;min-height:32px;cursor:pointer}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;padding:4px 2px 6px}
+.agrid .pc{flex:none}
+.agrid .pc .tx{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.agrid .pc.quote .tx{font-size:17px}
+.aday{grid-column:1/-1;margin:8px 0 0;font:700 12px/1.2 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--navy);display:flex;align-items:center;gap:8px}
+.aday span{font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0}
+.aday::after{content:"";flex:1;height:1px;background:var(--line-2)}
+.aempty{grid-column:1/-1;margin:6px 2px;color:var(--muted);font-size:13.5px}
+.lchip[disabled]{opacity:.45;cursor:default}
+.lchip[disabled]:hover{border-color:#aeb8c7}
+.amore{grid-column:1/-1;justify-self:center;margin-top:4px;border:1px solid #9aa6ba;background:#fff;border-radius:999px;padding:7px 18px;font:600 13px/1 var(--sans);color:var(--navy);cursor:pointer}
+.amore:hover{border-color:var(--navy);background:#eef2f9}
+/* Post preview: click any post card to open it centered over the page */
+.pc[data-pk]{cursor:pointer}
+.pc[data-pk]:focus-visible{outline:2px solid var(--navy);outline-offset:3px}
+dialog.pv{border:0;padding:0;border-radius:18px;width:min(580px,calc(100vw - 32px));max-height:calc(100vh - 48px);overflow:auto;background:#fff;color:var(--fg);box-shadow:0 30px 80px -20px rgba(4,14,30,.6)}
+dialog.pv::backdrop{background:rgba(4,14,30,.55);backdrop-filter:blur(3px)}
+@media (prefers-reduced-motion:no-preference){dialog.pv[open]{animation:pvin .18s ease-out}}
+@keyframes pvin{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.pvb{padding:22px 24px 22px;display:flex;flex-direction:column;gap:14px}
+.pvb.trend{border-top:4px solid var(--red)}
+.pvb .top{display:flex;align-items:center;gap:12px}
+.pvb .idn .nm{font-size:16px;white-space:normal}
+.pvx{width:34px;height:34px;border-radius:50%;border:1px solid var(--line-2);background:#fff;color:var(--fg-2);font:500 20px/1 var(--sans);cursor:pointer;display:grid;place-items:center;flex:none}
+.pvx:hover{border-color:var(--navy);color:var(--navy)}
+.pvb .tx{font-size:18px;line-height:1.55}
+.pvb.quote .tx{font-family:var(--serif);font-size:23px;line-height:1.4;font-weight:600}
+.pvd{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;font-size:13.5px;border-top:1px solid var(--line);padding-top:14px}
+.pvd dt{color:var(--muted);font-weight:600}
+.pvd dd{margin:0;color:var(--fg)}
+.pvd a{color:var(--navy);font-weight:600;text-decoration:none}
+.pvd a:hover{text-decoration:underline}
+.pvgo{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;background:var(--navy);color:#fff;text-decoration:none;font:700 13.5px/1 var(--sans);padding:11px 18px;border-radius:999px}
+.pvgo:hover{background:#0b3a8c}
+.abot{grid-column:1/-1;display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:4px}
+.abot .amore{margin-top:0}
+.aclose{display:inline-flex;align-items:center;gap:7px;color:var(--fg-2)}
+.aclose::after{content:"";width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-135deg) translateY(-1px)}
 .arch ul{list-style:none;margin:0;padding:0}
 .ar{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:10px 14px;border-top:1px solid var(--line);background:#fff}
 .ar:first-child{border-top:0}
@@ -305,7 +376,7 @@ details>summary::-webkit-details-marker{display:none}
 .hot svg{width:12px;height:12px;fill:#fff}
 .prog{height:3px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:2px}
 .prog span{display:block;height:100%;width:0;background:var(--navy);border-radius:2px}
-.prog.run span{animation:prog 9s linear forwards}
+.prog.run span{animation:prog 11s linear forwards}
 .prog.held{opacity:.45}
 @keyframes prog{to{width:100%}}
 /* fan pulse */
@@ -478,22 +549,33 @@ aside .hint{margin:-6px 0 12px;font-size:12.5px;color:var(--muted)}
           <h3 id="landH">The Landscape<span class="lzlive">BUZZ</span></h3>
           <div class="lctl">
             <div class="lchips" id="bzChips" role="group" aria-label="Filter posts"></div>
-            <div class="nav"><button type="button" id="bzPrev" aria-label="Previous posts">&#8249;</button><button type="button" id="bzPlay" aria-label="Pause rotation">&#10074;&#10074;</button><button type="button" id="bzNext" aria-label="Next posts">&#8250;</button></div>
+            <div class="nav"><button type="button" id="bzPlay" aria-label="Pause rotation">&#10074;&#10074;</button></div>
           </div>
         </div>
+        <div class="lsum" id="bzSum" hidden></div>
         <div class="lbody">
           <div>
-            <div class="track" id="bzTrack" tabindex="0" aria-roledescription="carousel" aria-label="Social buzz: drag or use the arrows to browse"></div>
+            <div class="tw">
+              <button type="button" class="sarr l" id="bzPrev" aria-label="Previous posts">&#8249;</button>
+              <div class="track" id="bzTrack" tabindex="0" aria-roledescription="carousel" aria-label="Social buzz: drag or use the arrows to browse"></div>
+              <button type="button" class="sarr r" id="bzNext" aria-label="Next posts">&#8250;</button>
+            </div>
             <div class="prog" id="bzProg"><span></span></div>
-            <div class="arch-bar"><button type="button" class="arch-btn" id="bzArch" aria-expanded="false" aria-controls="bzArchPanel" hidden>Past highlights <span class="n" id="bzArchN">0</span></button></div>
+            <div class="arch-bar"><button type="button" class="arch-btn" id="bzArch" aria-expanded="false" aria-controls="bzArchPanel" hidden><span class="ai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.3 9.2 11l4 4L19.6 8.6 17 6h7v7l-2.6-2.6-8.2 8.2-4-4L4.7 19z"/></svg></span><span class="at"><b>Past highlights</b><small>The biggest posts from MLB, the MLBPA, players and reporters since the lockout began</small></span><span class="n" id="bzArchN">0</span><span class="cv"></span></button></div>
             <div class="arch" id="bzArchPanel" hidden>
-              <p class="arch-h">Bigger posts from official accounts, reporters and trending moments, after they leave the carousel. Newest first.</p>
-              <ul id="bzArchList"></ul>
+              <p class="arch-h">Posts kept after they leave the carousel. "Most talked-about" puts trending moments and official MLB and MLBPA posts first; pick a date to see one day.</p>
+              <div class="actl">
+                <div class="aseg" id="bzArchSort" role="group" aria-label="Sort past highlights"><button type="button" data-sort="top" aria-pressed="true">Most talked-about</button><button type="button" data-sort="new" aria-pressed="false">By date</button></div>
+                <select class="asel" id="bzArchDate" aria-label="Filter past highlights by date"></select>
+                <div class="lchips" id="bzArchWho" role="group" aria-label="Filter past highlights by who posted"></div>
+              </div>
+              <div class="agrid" id="bzArchList"></div>
             </div>
           </div>
           <div class="fp" id="fans" role="region" aria-label="Fan pulse"></div>
         </div>
       </section>
+      <dialog class="pv" id="pv" aria-label="Post preview"><div id="pvBody"></div></dialog>
       <div class="earlier" id="earlierWrap">
         <div class="sec-h"><h3 id="earlierH">Earlier coverage</h3><div class="filters" id="cats" role="group" aria-label="Filter by topic"></div></div>
         <div id="earlier"></div>
@@ -785,8 +867,8 @@ function renderImpact(D){
 // ---------- The Landscape (social buzz + fan pulse) ----------
 // Live copy lives in db doc tracker/buzz (field "buzz"); this embedded copy shows until it loads.
 let BUZZ = /*BUZZ*/{"archive":[{"addedAt":"2026-12-08T10:43:00-05:00","at":"2026-12-07","big":true,"hot":false,"kind":"quote","role":"MLB Commissioner","side":"league","src":"Forbes","team":"TOR","text":"The Blue Jays have always been a supporter of a salary cap.","url":"https://www.forbes.com/sites/peterchawaga/2026/12/07/mlb-commissioner-sends-blue-jays-update-immediately-after-lockout/","who":"Rob Manfred"},{"addedAt":"2026-12-07T15:30:00-05:00","at":"2026-12-06T14:22:00-05:00","big":true,"handle":"@JoeyVotto","hot":false,"kind":"post","platform":"X","role":"Former Reds star, NBC analyst","side":"player","team":"CIN","text":"To the fans who say they'll leave if games are canceled, you shouldn't call yourselves fans. Maybe casuals, but not fans.","url":"https://x.com/JoeyVotto/status/2129657860388687890","wasHot":true,"who":"Joey Votto"},{"addedAt":"2026-12-14T14:50:00-05:00","at":"2026-12-04T17:00-05:00","big":true,"handle":"@MLBPA","hot":false,"kind":"post","media":{"label":"Press conference","type":"video"},"platform":"X","role":"Players' union, official account","side":"union","text":"Interim Executive Director Bruce Meyer addressed the media following the owner initiated lockout. Watch the full press conference here:","url":"https://x.com/MLBPA/status/2128972724894679086","who":"MLBPA"},{"addedAt":"2026-12-15T08:03:00-05:00","at":"2026-12-04T09:52-05:00","big":true,"handle":"@BNightengale","hot":false,"kind":"post","platform":"X","role":"USA TODAY MLB columnist","side":"media","text":"Trump, as anticipated, says he could get involved in MLB lockout.","url":"https://x.com/BNightengale/status/2128864967969366503","wasHot":false,"who":"Bob Nightengale"},{"addedAt":"2026-12-07T15:30:00-05:00","at":"2026-12-03T10:00:00-05:00","big":true,"handle":"@MLBPA","hot":false,"kind":"post","platform":"X","role":"Players' union, official account","side":"union","text":"Owners want a salary cap so they don't look stupid in the country club(s).","url":"https://x.com/MLBPA/status/2128504626026565997","wasHot":true,"who":"MLBPA"},{"addedAt":"2026-12-15T08:03:00-05:00","at":"2026-12-02T16:33-05:00","big":true,"handle":"@EvanDrellich","hot":false,"kind":"post","platform":"X","role":"The Athletic senior writer","side":"media","text":"‘We’re being told lies’: On Day 1 of lockout, MLB players question league’s credibility","url":"https://x.com/EvanDrellich/status/2128241287740653993","wasHot":false,"who":"Evan Drellich"},{"addedAt":"2026-12-14T14:50:00-05:00","at":"2026-12-02T14:04-05:00","big":true,"handle":"@espn","hot":false,"kind":"post","platform":"X","role":"ESPN, official account","side":"media","text":"Hours after baseball owners started a lockout in support of their salary-cap proposal, the head of the players' association vowed the union will resist management's attempt to change the sport's economic system:","url":"https://x.com/espn/status/2128203686618738897","who":"ESPN"},{"addedAt":"2026-12-14T14:50:00-05:00","at":"2026-12-02T11:03-05:00","big":true,"handle":"@SNYtv","hot":false,"kind":"post","platform":"X","role":"Mets network, quoting Bruce Meyer","side":"media","text":"\"They're not doing it for competitive balance. They're not doing because of the fans. They're doing it because they're trying to line their pockets in the form of extra profits and increased franchise value. Which, by the way, is fine - that's what people do, that's what they're permi…","url":"https://x.com/SNYtv/status/2128158151023177821","wasHot":true,"who":"SNY"},{"addedAt":"2026-12-14T14:50:00-05:00","at":"2026-12-02T10:47-05:00","big":true,"handle":"@BNightengale","hot":false,"kind":"post","platform":"X","role":"USA Today MLB columnist","side":"media","text":"Bruce Meyer said that 35 of the recent free agent signings would not have been permissible under MLB's proposal with a salary cap.","url":"https://x.com/BNightengale/status/2128153998972919943","who":"Bob Nightengale"},{"addedAt":"2026-12-14T14:50:00-05:00","at":"2026-12-02T00:01-05:00","big":true,"handle":"@BNightengale","hot":false,"kind":"post","platform":"X","role":"USA Today MLB columnist","side":"media","text":"The clock has struck 12:01 a.m. Baseball's lockout is officially underway in what could be a long, cold winter.","url":"https://x.com/BNightengale/status/2127991436796948911","who":"Bob Nightengale"},{"addedAt":"2026-12-14T14:50:00-05:00","at":"2026-12-01T21:25-05:00","big":true,"handle":"@SportsCenter","hot":false,"kind":"post","platform":"X","role":"ESPN, quoting Rob Manfred","side":"media","text":"\"The single most important comment I can make is that it is our intention to make an agreement without disrupting the 2027 season.\" MLB Commissioner Rob Manfred on the impending lockout.","url":"https://x.com/SportsCenter/status/2127952305391550751","who":"SportsCenter"},{"addedAt":"2026-12-14T14:50:00-05:00","at":"2026-12-01T19:20-05:00","big":true,"handle":"@EvanDrellich","hot":false,"kind":"post","platform":"X","role":"The Athletic MLB reporter","side":"media","text":"The MLBPA responds: \"Tonight, MLB owners initiated a lockout, needlessly halting an industry that is currently thriving. The owners have been planning this lockout for years...\"","url":"https://x.com/EvanDrellich/status/2127920878575079790","who":"Evan Drellich"},{"addedAt":"2026-12-15T08:03:00-05:00","at":"2026-12-01T19:09-05:00","big":true,"handle":"@espn","hot":false,"kind":"post","platform":"X","role":"Sports network","side":"media","text":"Breaking: Major League Baseball plans to lock out players after the sport’s collective-bargaining agreement expires at 12:01 AM ET, ushering in a long-anticipated work stoppage expected to keep baseball dark for months, MLB commissioner Rob Manfred announced in a letter to fans.","url":"https://x.com/espn/status/2127918156265971890","wasHot":false,"who":"ESPN"},{"addedAt":"2026-12-14T14:50:00-05:00","at":"2026-12-01T19:04-05:00","big":true,"handle":"@MLB","hot":false,"kind":"post","media":{"label":"Commissioner's letter","type":"document"},"platform":"X","role":"MLB, official account","side":"league","text":"A letter from the Commissioner. Read it in full:","url":"https://x.com/MLB/status/2127916696916922541","wasHot":true,"who":"MLB"},{"addedAt":"2026-12-15T08:03:00-05:00","at":"2026-12-01T19:04-05:00","big":true,"handle":"@JeffPassan","hot":false,"kind":"post","platform":"X","role":"ESPN senior MLB insider","side":"media","text":"Major League Baseball plans to lock out players after the sport’s collective-bargaining agreement expires at 12:01 a.m. ET, ushering in a long-anticipated work stoppage expected to keep baseball dark for months, MLB commissioner Rob Manfred said in a letter to fans.","url":"https://x.com/JeffPassan/status/2127916685432954964","wasHot":false,"who":"Jeff Passan"},{"addedAt":"2026-12-14T14:50:00-05:00","at":"2026-12-01T10:48-05:00","big":true,"handle":"@JeffPassan","hot":false,"kind":"post","platform":"X","role":"ESPN senior MLB insider","side":"media","text":"The long winter is here. At midnight, baseball is shutting down. No more signings. No more trades. Potential lost games. A nightmare scenario for the game. Free at ESPN: The state of play hours before MLB locks out the players and goes into hibernation.","url":"https://x.com/JeffPassan/status/2127791915894763608","who":"Jeff Passan"}],"fans":{"blame":[{"c":"down","label":"Owners","pct":39},{"c":"flat","label":"Neither side","pct":33},{"c":"navy","label":"Players","pct":28}],"blameLabel":"Who fans blame for the dispute","chatter":"Fan posts this week keep counting lockout days and are mostly frustrated: some call for Manfred to go, others back the union's rejection of the 154-game plan, and many just want the sides back at the table.","read":"Fans like a cap in principle, but most don't want to lose games over it","src":"ESPN / Seton Hall Sports Poll of 1,597 U.S. adults, Nov. 13–17, taken before the lockout.","stats":[{"pct":59,"text":"say the dispute isn't worth missing the 2027 season"},{"pct":60,"text":"support a salary floor"},{"pct":64,"text":"believe a cap would guarantee competitive balance"}],"url":"https://www.espn.com/mlb/story/_/id/50643757/most-mlb-fans-oppose-losing-season-salary-cap-dispute"},"posts":[{"addedAt":"2026-12-14T14:50:00-05:00","at":"2026-12-10T12:57-05:00","big":true,"handle":"@JesseRogersESPN","hot":false,"kind":"post","platform":"X","role":"ESPN MLB reporter","side":"media","text":"The meeting between MLB and the MLBPA is over. In it, the union rejected the league's proposal for a new structure to the season, per sources. MLB wants to play 154 games with an expanded division series in the playoffs. The league proposal comes with a salary cap. The union has…","url":"https://x.com/JesseRogersESPN/status/2131085835839709549","wasHot":true,"who":"Jesse Rogers"},{"addedAt":"2026-12-14T14:50:00-05:00","at":"2026-12-10T13:00-05:00","big":true,"handle":"@JesseRogersESPN","hot":false,"kind":"post","platform":"X","role":"ESPN MLB reporter","side":"media","text":"The sides did make progress on non core economic issues pertaining to discipline and investigations. (Just a reminder, that 154 game offer comes without a paycut to current contracts etc.)","url":"https://x.com/JesseRogersESPN/status/2131086773283405861","who":"Jesse Rogers"},{"addedAt":"2026-12-14T14:50:00-05:00","at":"2026-12-10T13:18-05:00","big":true,"handle":"@JimBowdenGM","hot":false,"kind":"post","platform":"X","role":"MLB analyst, former GM","side":"media","text":"In Today's bargaining session the union rejected the 154 game proposal with a weekly day off that was made by MLB and there was some progress on Grievances, Disciplines and Investigation issues. A counter proposal was made by union on postseason pool with a huge ask. Nothing on…","url":"https://x.com/JimBowdenGM/status/2131091150849097915","who":"Jim Bowden"},{"addedAt":"2026-12-14T14:50:00-05:00","at":"2026-12-10T16:57-05:00","big":true,"handle":"@cactusleagueaz","hot":false,"kind":"post","media":{"label":"Letter to Commissioner Manfred","type":"document"},"platform":"X","role":"Arizona spring training league, official account","side":"league","text":"Cactus League CEO Bridget Binsbacher, AZ @GovernorHobbs and local leaders have written a letter to @MLB Commissioner Rob Manfred expressing concerns that the MLB lockout will impact the 2027 spring training season in Arizona. 🌵","url":"https://x.com/cactusleagueaz/status/2131146371600449603","who":"The Cactus League"},{"addedAt":"2026-12-14T14:50:00-05:00","at":"2026-12-08T17:23-05:00","big":true,"handle":"@BizballMaury","hot":false,"kind":"post","platform":"X","role":"Forbes baseball business writer","side":"media","text":"This is a very hard truth that others — myself included — have mentioned. The fans do not have a seat at the table. Manfred is employed by the owners. Meyer is employed by the players. That is their respective constituency. The only way fans get heard is with their wallets.","url":"https://x.com/BizballMaury/status/2130427957785268661","who":"Maury Brown"},{"addedAt":"2026-12-14T14:50:00-05:00","at":"2026-12-13","big":false,"hot":false,"kind":"quote","role":"Dodgers star","side":"player","src":"Dodger Blue","team":"LAD","text":"That's above my pay grade.","url":"https://dodgerblue.com/mookie-betts-praying-that-mlb-lockout-doesnt-affect-2027-season/2026/12/13/","who":"Mookie Betts"},{"addedAt":"2026-12-14T15:05:00-05:00","at":"2026-12-12T20:08-05:00","big":false,"handle":"@mark_michalski","hot":false,"kind":"post","platform":"X","role":"Fan","side":"fan","text":"Day 11 of the MLB Lockout! Fire Rob Manfred! 2 Lockouts in 5 years is grounds for dismissal! Manfred is not a leader he is a puppet for the owners! Get back to the bargaining table in good faith and get a new CBA done so you don't alienate anymore fans! Thank you! #MLBLockout","url":"https://x.com/mark_michalski/status/2131919034581147955","who":"Mark Michalski"},{"addedAt":"2026-12-14T15:05:00-05:00","at":"2026-12-10T16:43-05:00","big":false,"handle":"@rationalyankee","hot":false,"kind":"post","platform":"X","role":"Yankees fan account","side":"fan","team":"NYY","text":"If you don’t understand why the players turned down the shortened season, you’re not paying attention to the entire point of this lockout: The owners want to maximize their franchise values. A salary cap helps accomplish that. If the players agree to a 154-game season,…","url":"https://x.com/rationalyankee/status/2131142813354017163","who":"Rational Yankees Fan"},{"addedAt":"2026-12-14T15:05:00-05:00","at":"2026-12-10T14:13-05:00","big":false,"handle":"@KodyDuncanPGH","hot":false,"kind":"post","platform":"X","role":"Pirates fan","side":"fan","team":"PIT","text":"This what the next 3-6 months will look like when the players union and owners meet: - MLB offers a good proposal - MLBPA denys a good proposal This will be a long lockout because of greed.","url":"https://x.com/KodyDuncanPGH/status/2131105091721548048","who":"Kody Duncan"},{"addedAt":"2026-12-14T15:05:00-05:00","at":"2026-12-09T10:07-05:00","big":false,"handle":"@VandyonTigers","hot":false,"kind":"post","platform":"X","role":"Tigers fan","side":"fan","team":"DET","text":"Somebody better check the seismograph at MLB headquarters. The ground is already shaking underneath the owners, and we’re barely a week into this lockout. Competitive balance? That argument is getting knocked out of the ballpark. Revenue sharing? How about holding ownership…","url":"https://x.com/VandyonTigers/status/2130680642530631898","who":"John VanderWal"},{"addedAt":"2026-12-14T14:58:00-05:00","at":"2026-12-10T15:35-05:00","big":true,"handle":"@EvanDrellich","hot":false,"kind":"post","platform":"X","role":"The Athletic senior writer","side":"media","text":"News: A dozen House Democrats today sent a letter to Rob Manfred asking for answers about MLB's lockout by Dec. 23 — including a request for detailed financial information about how well teams are doing. Rep. Dave Min of California in an interview with @TheAthletic called the…","url":"https://x.com/EvanDrellich/status/2131125741635183007","wasHot":false,"who":"Evan Drellich"},{"addedAt":"2026-12-14T14:58:00-05:00","at":"2026-12-13T17:26-05:00","big":false,"handle":"@DanClarkSports","hot":false,"kind":"post","platform":"X","role":"Sports journalist","side":"media","text":"MLB's latest proposal... Salary Floor: $180.2M • 12 teams must increase payroll • $636M increase in player wages Salary Cap: $258.2M • 8 teams must decrease payroll • $528M decrease in player wages NET RESULT: ⬆️ $108M increase","url":"https://x.com/DanClarkSports/status/2132240702486827253","wasHot":false,"who":"Dan Clark"},{"addedAt":"2026-12-14T18:06:00-05:00","at":"2026-12-12T12:10-05:00","big":true,"handle":"@NYDailyNews","hot":false,"kind":"post","platform":"X","role":"New York newspaper","side":"media","text":"Bill Madden: MLB players need to alter their strategy and start talking cap","url":"https://x.com/NYDailyNews/status/2131798785344889217","wasHot":false,"who":"New York Daily News"},{"addedAt":"2026-12-14T18:06:00-05:00","at":"2026-12-14T08:50-05:00","big":false,"handle":"@JustBB_Media","hot":false,"kind":"post","platform":"X","role":"Baseball news outlet","side":"media","text":"While Rob Manfred wants you to believe MLB has a Los Angeles Dodgers problem, it really has a bottom-of-the-league spending problem. Our @PeterAppel23 explains his five-step plan to end the lockout:","url":"https://x.com/JustBB_Media/status/2132473274009276831","wasHot":false,"who":"Just Baseball"}],"updated":"2026-12-15T08:03:00-05:00"}/*END BUZZ*/;
-const SIDES = {league:"League", union:"Union", player:"Players", fan:"Fans", media:"Media"};
-const SIDE1 = {league:"League", union:"Union", player:"Player", fan:"Fan", media:"Media"};
+const SIDES = {league:"MLB & clubs", union:"MLBPA", media:"Media", player:"Players", fan:"Fans"};
+const SIDE1 = {league:"MLB & clubs", union:"MLBPA", player:"Player", fan:"Fan", media:"Media"};
 const SIDEC = {league:"#BF0D3E", union:"#1d4ed8", player:"#0f7a47", fan:"#b45309", media:"#8a94a6"};
 const TEAMS = {ARI:"#A71930",ATH:"#003831",ATL:"#CE1141",BAL:"#DF4601",BOS:"#BD3039",CHC:"#0E3386",CWS:"#27251F",CIN:"#C6011F",CLE:"#00385D",COL:"#33006F",DET:"#0C2340",HOU:"#EB6E1F",KC:"#004687",LAA:"#BA0021",LAD:"#005A9C",MIA:"#00A3E0",MIL:"#12284B",MIN:"#002B5C",NYM:"#002D72",NYY:"#0C2340",PHI:"#E81828",PIT:"#27251F",SD:"#2F241D",SF:"#FD5A1E",SEA:"#005C5C",STL:"#C41E3A",TB:"#092C5C",TEX:"#003278",TOR:"#134A8E",WSH:"#AB0003"};
 // Known accounts get their mark; anyone else gets initials in their team's colour, or a generic avatar.
@@ -828,17 +910,22 @@ const whenOf = (iso,today) => { if (/^\d{4}-\d{2}-\d{2}$/.test(iso||"")) return 
 const bz = {i:0, n:0, playing:true, timer:null, hold:false, side:"all"};
 const reduceMotion = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
 
-function cardOf(p, today){
+const PK = [];   // posts behind the rendered cards, by data-pk, for the preview pop-up
+// Quote attribution, one color: "— Rob Manfred, MLB commissioner, on MLB's salary cap proposal…"
+// Only the name is semibold; the title is regular; the context (`about`, for vague quotes) is italic.
+const attOf = p => `<div class="att">— <span class="an">${esc(p.who)}</span>${p.role ? `, ${esc(p.role)}` : ""}${p.about ? `, <i>${esc(p.about)}</i>` : ""}</div>`;
+function cardOf(p, today, inArch){
   const side = SIDES[p.side] ? p.side : "media", url = safeUrl(p.url), isQ = p.kind==="quote";
   const pf = isQ ? ["q","Quote"] : (PLAT[p.platform] || ["x", p.platform||"Post"]);
   const media = p.media && !isQ ? `<a class="md ${p.media.type==="document"?"document":""}" href="${esc(url)}" target="_blank" rel="noopener"><span class="ic">${ICON[p.media.type]||ICON.photo}</span><span>${esc(p.media.label||"Media")} · open on ${esc(pf[1])}</span></a>` : "";
   const link = url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${isQ ? `Read on ${esc(p.src||"source")}` : `View on ${esc(pf[1])}`} &#8599;</a>` : "";
-  return `<article class="pc${isQ?" quote":""}${p.hot?" trend":""}" role="group" aria-roledescription="slide">
-    ${p.hot ? `<span class="hot">${ICON.trend}TRENDING</span>` : ""}
+  const pk = PK.push(p) - 1;
+  return `<article class="pc${isQ?" quote":""}${p.hot?" trend":""}" role="group" aria-roledescription="slide" data-pk="${pk}" tabindex="0" aria-haspopup="dialog" title="Click to open">
+    ${p.hot ? `<span class="hot">${ICON.trend}TRENDING</span>` : inArch && p.wasHot ? `<span class="hot">${ICON.trend}TRENDED</span>` : ""}
     <div class="top">${avatar(p)}<div class="idn"><div class="nm">${esc(p.who)}</div><div class="hd">${esc(p.handle || p.role || "")}</div></div><span class="pf ${pf[0]}" title="${esc(pf[1])}">${ICON[pf[0]]||""}</span></div>
-    <span class="side s-${side}"><i></i>${SIDE1[side]}${p.handle && p.role ? ` · <span style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted)">${esc(p.role)}</span>` : ""}</span>
+    <span class="side s-${side}"><i></i><span>${SIDE1[side]}${p.handle && p.role ? ` · <span class="sr2">${esc(p.role)}</span>` : ""}</span></span>
     <p class="tx">${p.reply ? `<span class="re">Replying to ${esc(p.reply)}</span><br>` : ""}${esc(p.text)}</p>
-    ${isQ ? `<div class="att">— <b>${esc(p.who)}</b>, ${esc(p.role||"")}</div>` : ""}
+    ${isQ ? attOf(p) : ""}
     ${media}
     <div class="ft"><span>${esc(whenOf(p.at,today))}${isQ && p.src ? ` · via ${esc(p.src)}` : ""}</span>${link}</div>
   </article>`;
@@ -848,14 +935,37 @@ const postDay = at => { if (/^\d{4}-\d{2}-\d{2}$/.test(at||"")) return ymd(at); 
 // Big posts (official league/union accounts, media, anything that trended) are kept in Past highlights once they age out
 const isBig = p => !!(p.big || p.hot || p.wasHot || ["league","union","media"].includes(p.side));
 const BZ_DAYS = 7, BZ_MAX = 25;
-function archiveRow(p, today){
-  const side = SIDES[p.side] ? p.side : "media", url = safeUrl(p.url), isQ = p.kind==="quote";
-  const pf = isQ ? "Quote" : ((PLAT[p.platform]||[,p.platform||"Post"])[1]);
-  const d = postDay(p.at);
-  return `<li class="ar"><span class="ad">${d!=null ? esc(fmt(new Date(d).toISOString().slice(0,10))) : ""}</span>
-    <div class="ab"><div class="aw"><i style="background:${SIDEC[side]}"></i><b>${esc(p.who)}</b><span>${esc(p.handle || p.role || "")}</span>${p.wasHot||p.hot?`<em>Trended</em>`:""}</div>
-    <p>${esc(p.text)}</p></div>
-    ${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${isQ ? esc(p.src||"Source") : esc(pf)} &#8599;</a>` : ""}</li>`;
+// Filter chips: a group shows only when it has posts (MLB, MLBPA etc. reappear as soon as they post again)
+const sideOf = p => SIDES[p.side] ? p.side : "media";
+const chipsHtml = (counts, total, cur) => [["all","All",total], ...Object.keys(SIDES).filter(s=>counts[s]).map(s=>[s,SIDES[s],counts[s]])]
+  .map(([k,l,n])=>`<button type="button" class="lchip" data-side="${k}" aria-pressed="${cur===k}">${k!=="all"?`<i style="background:${SIDEC[k]}"></i>`:""}${esc(l)} <span class="n">${n}</span></button>`).join("");
+// Past highlights: "Most talked-about" ranks trending moments, then official MLB / MLBPA posts, then other big posts; "By date" groups by day
+const bzA = {sort:"top", day:"all", who:"all", list:[], limit:8};
+const buzzScore = p => (p.hot||p.wasHot ? 10 : 0) + (["league","union"].includes(p.side) ? 4 : 0) + (p.big ? 2 : 0) + (p.media ? 1 : 0);
+const archDay = p => { const d = postDay(p.at); return d==null ? "" : new Date(d).toISOString().slice(0,10); };
+const tNew = (a,b) => (Date.parse(b.at)||postDay(b.at)||0) - (Date.parse(a.at)||postDay(a.at)||0);
+function renderArch(today){
+  const A = bzA.list;
+  const days = [...new Set(A.map(archDay).filter(Boolean))].sort().reverse();
+  if (bzA.day!=="all" && !days.includes(bzA.day)) bzA.day = "all";
+  $("bzArchDate").innerHTML = `<option value="all">All dates (${A.length})</option>` + days.map(k=>`<option value="${k}"${bzA.day===k?" selected":""}>${esc(fmt(k,{weekday:"short",month:"short",day:"numeric"}))} (${A.filter(p=>archDay(p)===k).length})</option>`).join("");
+  const byDay = bzA.day==="all" ? A : A.filter(p=>archDay(p)===bzA.day);
+  const counts = {}; byDay.forEach(p=>{ counts[sideOf(p)] = (counts[sideOf(p)]||0)+1; });
+  if (bzA.who!=="all" && !counts[bzA.who]) bzA.who = "all";
+  $("bzArchWho").innerHTML = chipsHtml(counts, byDay.length, bzA.who);
+  [...$("bzArchSort").children].forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.sort===bzA.sort)));
+  const L = bzA.who==="all" ? byDay : byDay.filter(p=>sideOf(p)===bzA.who);
+  // No inner scroll box: show 8 first, then 12 more per "Show more", so the page scrolls normally
+  const S = bzA.sort==="top" ? L.slice().sort((a,b)=>buzzScore(b)-buzzScore(a) || tNew(a,b)) : L.slice().sort(tNew);
+  const shown = S.slice(0, bzA.limit);
+  let html;
+  if (!L.length) html = `<p class="aempty">Nothing here for this filter.</p>`;
+  else if (bzA.sort==="top") html = shown.map(p=>cardOf(p,today,true)).join("");
+  else { let last = null; html = shown.map(p=>{ const k = archDay(p), n = L.filter(q=>archDay(q)===k).length;
+    const h = k!==last ? `<h5 class="aday">${k ? esc(fmt(k,{weekday:"long",month:"short",day:"numeric"})) : "Undated"}<span>${n} ${n===1?"post":"posts"}</span></h5>` : ""; last = k; return h + cardOf(p,today,true); }).join(""); }
+  const left = S.length - shown.length;
+  html += `<div class="abot">${left > 0 ? `<button type="button" class="amore" id="bzArchMore">Show more (${left} left)</button>` : ""}<button type="button" class="amore aclose" id="bzArchClose">Close past highlights</button></div>`;
+  $("bzArchList").innerHTML = html;
 }
 function renderBuzz(D){
   const B = BUZZ || {posts:[]}, today = todayOf(D);
@@ -868,7 +978,7 @@ function renderBuzz(D){
   const archive = arch.slice(0,40);
   $("bzArch").hidden = !archive.length;
   $("bzArchN").textContent = archive.length;
-  $("bzArchList").innerHTML = archive.map(p=>archiveRow(p,today)).join("");
+  bzA.list = archive; renderArch(today);
   if (!archive.length) { $("bzArchPanel").hidden = true; $("bzArch").setAttribute("aria-expanded","false"); }
   // Cap at 25: past that, the oldest fan posts (not trending) make room for league, union, media and player posts
   const tStamp = p => Date.parse(p.at) || (postDay(p.at)||0);
@@ -876,23 +986,26 @@ function renderBuzz(D){
   while (fresh.length > BZ_MAX && fans.length) fresh.splice(fresh.indexOf(fans.shift()), 1);
   // Trending posts lead, then newest first
   const all = [...fresh].sort((a,b)=>(!!b.hot - !!a.hot) || ((Date.parse(b.at)||0)-(Date.parse(a.at)||0))).slice(0,BZ_MAX);
-  const counts = {}; all.forEach(p=>{ const s = SIDES[p.side]?p.side:"media"; counts[s]=(counts[s]||0)+1; });
+  const counts = {}; all.forEach(p=>{ counts[sideOf(p)] = (counts[sideOf(p)]||0)+1; });
   if (bz.side!=="all" && !counts[bz.side]) bz.side = "all";
-  $("bzChips").innerHTML = [["all","All",all.length], ...Object.keys(SIDES).filter(s=>counts[s]).map(s=>[s,SIDES[s],counts[s]])]
-    .map(([k,l,n])=>`<button type="button" class="lchip" data-side="${k}" aria-pressed="${bz.side===k}">${k!=="all"?`<i style="background:${SIDEC[k]}"></i>`:""}${l} <span class="n">${n}</span></button>`).join("");
+  $("bzChips").innerHTML = chipsHtml(counts, all.length, bz.side);
   const posts = bz.side==="all" ? all : all.filter(p=>(SIDES[p.side]?p.side:"media")===bz.side);
   bz.n = posts.length; bz.i = 0;
   $("bzTrack").innerHTML = posts.length ? posts.map(p=>cardOf(p,today)).join("") : `<p class="bzempty">No new posts in the last ${BZ_DAYS} days.${archive.length ? " See Past highlights for earlier ones." : ""}</p>`;
   $("bzTrack").scrollLeft = 0;
 
   const F = B.fans;
+  // "On social today": the short daily summary of the conversation, at the top of the Landscape
+  const sum = F && F.chatter ? String(F.chatter).trim() : "";
+  $("bzSum").hidden = !sum;
+  $("bzSum").innerHTML = !sum ? "" : `<span class="lsi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm3 5v2h10V9H7zm0 4v2h7v-2H7z"/></svg></span>
+    <div><p class="lsk">On social today${B.updated ? ` <span>· Updated ${esc(whenOf(B.updated, today))}</span>` : ""}</p><p class="lst">${esc(sum)}</p></div>`;
   $("fans").innerHTML = !F ? `<h4>Fan pulse</h4><p class="fsrc">No fan polling yet.</p>` : `<h4>Fan pulse</h4>
     <div class="c1"><p class="rd">${esc(F.read)}</p>
     ${F.blame ? `<div><div class="lb">${esc(F.blameLabel||"")}</div>
       <div class="fbar" role="img" aria-label="${esc(F.blame.map(b=>b.label+" "+b.pct+"%").join(", "))}">${F.blame.map(b=>`<span class="${esc(b.c)}" style="width:${+b.pct||0}%"></span>`).join("")}</div>
       <div class="lg">${F.blame.map(b=>`<span><i class="${esc(b.c)}"></i>${esc(b.label)} <b>${+b.pct}%</b></span>`).join("")}</div></div>` : ""}</div>
     ${F.stats ? `<ul class="fstats">${F.stats.map(s=>`<li><b>${+s.pct}%</b><span>${esc(s.text)}</span></li>`).join("")}</ul>` : ""}
-    ${F.chatter ? `<p class="chat"><b>On social:</b> ${esc(F.chatter)}</p>` : ""}
     <p class="fsrc">${esc(F.src||"")}${safeUrl(F.url)?` <a href="${esc(F.url)}" target="_blank" rel="noopener">Read the poll</a>`:""}</p>`;
   bzTick();
 }
@@ -903,16 +1016,19 @@ function bzGo(dir){
   const left = dir>0 && t.scrollLeft >= max ? 0 : dir<0 && t.scrollLeft <= 2 ? max : t.scrollLeft + dir*bzStep();
   t.scrollTo({left, behavior: reduceMotion ? "auto" : "smooth"});
 }
-// Auto-advance every 6 s. Any touch (drag, swipe, wheel, arrows, keys, filters) pauses it;
-// it resumes, with a fresh countdown, once the carousel has been left alone for 4 s.
+// Auto-advance every 11 s, and only while the carousel is on screen (it waits when scrolled away or the tab is hidden).
+// Any touch (drag, swipe, wheel, arrows, keys, filters) pauses it; it resumes, with a fresh countdown, once left alone for 4 s.
+bz.seen = !("IntersectionObserver" in window);
 function bzTick(){
   clearInterval(bz.timer); const pr = $("bzProg");
   pr.classList.remove("run"); void pr.offsetWidth;
   pr.classList.toggle("held", bz.hold);
-  if (!bz.playing || bz.hold || reduceMotion || bz.n < 2) return;
+  if (!bz.playing || bz.hold || bz.modal || reduceMotion || bz.n < 2 || !bz.seen || document.hidden) return;
   pr.classList.add("run");
-  bz.timer = setInterval(()=>{ if (!document.hidden){ bzGo(1); pr.classList.remove("run"); void pr.offsetWidth; pr.classList.add("run"); } }, 9000);
+  bz.timer = setInterval(()=>{ if (!document.hidden && bz.seen){ bzGo(1); pr.classList.remove("run"); void pr.offsetWidth; pr.classList.add("run"); } }, 11000);
 }
+if ("IntersectionObserver" in window) new IntersectionObserver(es=>{ const v = es[es.length-1].isIntersecting; if (v!==bz.seen){ bz.seen = v; bzTick(); } }, {threshold:0.6}).observe($("bzTrack"));
+document.addEventListener("visibilitychange", ()=>bzTick());
 function bzTouch(){
   bz.hold = true; bzTick();
   clearTimeout(bz.resume);
@@ -923,7 +1039,15 @@ $("bzPrev").addEventListener("click", ()=>{ bzTouch(); bzGo(-1); });
 $("bzNext").addEventListener("click", ()=>{ bzTouch(); bzGo(1); });
 $("bzPlay").addEventListener("click", ()=>bzSetPlay(!bz.playing));
 $("bzArch").addEventListener("click", ()=>{ const open = $("bzArchPanel").hidden; $("bzArchPanel").hidden = !open; $("bzArch").setAttribute("aria-expanded", open ? "true" : "false"); });
-$("bzChips").addEventListener("click", e=>{ const b = e.target.closest("[data-side]"); if (b){ bz.side = b.dataset.side; renderBuzz(DATA); bzTouch(); } });
+$("bzChips").addEventListener("click", e=>{ const b = e.target.closest("[data-side]"); if (b && !b.disabled){ bz.side = b.dataset.side; renderBuzz(DATA); bzTouch(); } });
+$("bzArchSort").addEventListener("click", e=>{ const b = e.target.closest("[data-sort]"); if (b){ bzA.sort = b.dataset.sort; bzA.limit = 8; renderArch(todayOf(DATA)); } });
+$("bzArchDate").addEventListener("change", e=>{ bzA.day = e.target.value; bzA.limit = 8; renderArch(todayOf(DATA)); });
+$("bzArchWho").addEventListener("click", e=>{ const b = e.target.closest("[data-side]"); if (b){ bzA.who = b.dataset.side; bzA.limit = 8; renderArch(todayOf(DATA)); } });
+$("bzArchList").addEventListener("click", e=>{
+  if (e.target.closest("#bzArchMore")){ bzA.limit += 12; renderArch(todayOf(DATA)); }
+  if (e.target.closest("#bzArchClose")){ $("bzArchPanel").hidden = true; $("bzArch").setAttribute("aria-expanded","false"); bzA.limit = 8; renderArch(todayOf(DATA));
+    $("bzArch").scrollIntoView({block:"nearest", behavior: reduceMotion ? "auto" : "smooth"}); $("bzArch").focus({preventScroll:true}); }
+});
 const bzT = $("bzTrack");
 bzT.addEventListener("keydown", e=>{ if (e.key==="ArrowRight"){ e.preventDefault(); bzTouch(); bzGo(1); } if (e.key==="ArrowLeft"){ e.preventDefault(); bzTouch(); bzGo(-1); } });
 bzT.addEventListener("wheel", e=>{ if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) bzTouch(); }, {passive:true});
@@ -950,6 +1074,45 @@ window.addEventListener("pointerup", ()=>{
 // A drag must not also open the link under the pointer
 bzT.addEventListener("click", e=>{ if (moved){ e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
 bzT.addEventListener("dragstart", e=>e.preventDefault());
+// Preview pop-up: the full post centered over the page, with a little more detail than the card
+function openPv(p){
+  if (!p) return;
+  const side = sideOf(p), url = safeUrl(p.url), isQ = p.kind==="quote";
+  const pf = isQ ? ["q","Quote"] : (PLAT[p.platform] || ["x", p.platform||"Post"]);
+  const d = postDay(p.at), t = Date.parse(p.at), dayS = d!=null ? new Date(d).toISOString().slice(0,10) : "";
+  const posted = !dayS ? "" : fmt(dayS,{weekday:"long",month:"long",day:"numeric",year:"numeric"}) + (/T/.test(p.at||"") && !isNaN(t) ? " · " + new Date(t).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",timeZone:"America/New_York"}) + " ET" : "");
+  const inArch = bzA.list.includes(p);
+  const status = p.hot ? "Trending now" : inArch ? (p.wasHot ? "Trended · saved in Past highlights" : "Saved in Past highlights")
+    : d!=null ? `In the carousel until ${fmt(new Date(d + BZ_DAYS*DAY).toISOString().slice(0,10))}` : "In the carousel";
+  // A tracker story on the same thing: same link, or a story within a day that names this person
+  const last = String(p.who||"").trim().split(/\s+/).pop().toLowerCase(), news = (DATA && DATA.news) || [];
+  const relS = news.find(n=>n.url && n.url===p.url) || (side!=="fan" && last.length>3 && d!=null ? news.filter(n=>n.date && Math.abs(ymd(n.date)-d)<=DAY &&
+    [n.title, n.summary, ...(n.points||[]).flat()].join(" ").toLowerCase().includes(last)).sort((a,b)=>ymd(b.date)-ymd(a.date))[0] : null);
+  const rows = [["Posted", posted], ["Who", [SIDE1[side], p.role, p.team].filter(Boolean).join(" · ")],
+    [isQ ? "Source" : "Platform", isQ ? (p.src||"") : pf[1] + (p.handle ? " · " + p.handle : "")], ["Status", status]].filter(r=>r[1]);
+  const media = p.media && !isQ ? `<a class="md ${p.media.type==="document"?"document":""}" href="${esc(url)}" target="_blank" rel="noopener"><span class="ic">${ICON[p.media.type]||ICON.photo}</span><span>${esc(p.media.label||"Media")} · open on ${esc(pf[1])}</span></a>` : "";
+  $("pvBody").innerHTML = `<div class="pvb${isQ?" quote":""}${p.hot||p.wasHot?" trend":""}">
+    <div class="top">${avatar(p)}<div class="idn"><div class="nm">${esc(p.who)}</div><div class="hd">${esc(p.handle || p.role || "")}</div></div><span class="pf ${pf[0]}" title="${esc(pf[1])}">${ICON[pf[0]]||""}</span><button type="button" class="pvx" id="pvClose" aria-label="Close preview">&times;</button></div>
+    ${p.hot ? `<span class="hot">${ICON.trend}TRENDING</span>` : p.wasHot ? `<span class="hot">${ICON.trend}TRENDED</span>` : ""}
+    <span class="side s-${side}"><i></i><span>${SIDE1[side]}</span></span>
+    <p class="tx">${p.reply ? `<span class="re">Replying to ${esc(p.reply)}</span><br>` : ""}${esc(p.text)}</p>
+    ${isQ ? attOf(p) : ""}
+    ${media}
+    <dl class="pvd">${rows.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}
+      ${relS && safeUrl(relS.url) ? `<dt>On the tracker</dt><dd><a href="${esc(relS.url)}" target="_blank" rel="noopener">${esc(relS.outlet)}: ${esc(relS.title)} &#8599;</a></dd>` : ""}</dl>
+    ${url ? `<a class="pvgo" href="${esc(url)}" target="_blank" rel="noopener">${isQ ? `Read on ${esc(p.src||"source")}` : `View on ${esc(pf[1])}`} &#8599;</a>` : ""}
+  </div>`;
+  bz.modal = true; bzTick();
+  const dlg = $("pv");
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open","");
+  $("pvClose").focus();
+}
+function closePv(){ const dlg = $("pv"); if (dlg.open){ dlg.close ? dlg.close() : dlg.removeAttribute("open"); } }
+$("pv").addEventListener("close", ()=>{ bz.modal = false; bzTick(); });
+$("pv").addEventListener("click", e=>{ if (e.target === $("pv") || e.target.closest("#pvClose")) closePv(); });
+function pvFrom(e){ if (e.target.closest("a,button")) return; const c = e.target.closest("[data-pk]"); if (c) openPv(PK[+c.dataset.pk]); }
+function pvKey(e){ if ((e.key==="Enter" || e.key===" ") && e.target.matches && e.target.matches("[data-pk]")){ e.preventDefault(); openPv(PK[+e.target.dataset.pk]); } }
+[bzT, $("bzArchList")].forEach(el=>{ el.addEventListener("click", pvFrom); el.addEventListener("keydown", pvKey); });
 if (reduceMotion) bz.playing = false;
 
 function renderAll(){ renderTop(DATA); renderNews(DATA); renderImpact(DATA); $("landWrap").hidden = state.impact!=null || state.pick!=null; }
